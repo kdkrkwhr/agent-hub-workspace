@@ -266,33 +266,64 @@ def api_agents():
     return out
 
 
-def _coral_read_path():
-    return os.path.join(
-        os.environ.get("TEMP", "C:/Users/KDK/AppData/Local/Temp"),
-        "coral_read.txt",
-    )
+def _fetch_coral_live_text():
+    """라이브 coral 서버(:5555)에서 coral://state 를 MCP resources/read 로 가져와
+    임베디드 threads JSON(```json 블록)을 담은 원시 텍스트를 반환. 서버 다운/URL 없음이면 None."""
+    import urllib.request
+    hh = _resolve_hermes_home(os.environ.get("HERMES_HOME") or "D:/develop/e2e/hermes")
+    url = None
+    for prof in ("ops", "qa", "pm", "dev", "infra"):
+        try:
+            with open(os.path.join(hh, "profiles", prof, "config.yaml"), encoding="utf-8") as f:
+                src = f.read()
+            m = re.search(r"^\s{2}coral:\s*$.*?^\s{4}url:\s*[\"']?(http\S+?)[\"']?\s*$", src, re.M | re.S)
+            if m:
+                url = m.group(1)
+                break
+        except Exception:
+            continue
+    if not url:
+        return None
+    H = {"Content-Type": "application/json",
+         "Accept": "application/json, text/event-stream",
+         "Authorization": "Bearer test"}
 
+    def _call(body, sid=None):
+        h = dict(H)
+        if sid:
+            h["Mcp-Session-Id"] = sid
+        req = urllib.request.Request(url, data=json.dumps(body).encode("utf-8"), headers=h, method="POST")
+        return urllib.request.urlopen(req, timeout=4)
 
-def _coral_seen_path():
-    return os.path.join(
-        os.environ.get("TEMP", "C:/Users/KDK/AppData/Local/Temp"),
-        "coral-bridge-seen.txt",
-    )
+    try:
+        r = _call({"jsonrpc": "2.0", "id": 1, "method": "initialize",
+                   "params": {"protocolVersion": "2025-03-26", "capabilities": {},
+                              "clientInfo": {"name": "team-hub", "version": "0"}}})
+        sid = r.headers.get("Mcp-Session-Id")
+        r.read()
+        _call({"jsonrpc": "2.0", "method": "notifications/initialized", "params": {}}, sid).read()
+        raw = _call({"jsonrpc": "2.0", "id": 2, "method": "resources/read",
+                     "params": {"uri": "coral://state"}}, sid).read()
+    except Exception:
+        return None
+    t = raw.decode("utf-8", "replace")
+    lines = [l[6:].strip() if l.startswith("data: ") else l.strip()
+             for l in t.splitlines() if l.strip().startswith("{")]
+    if not lines:
+        return None
+    try:
+        return json.loads(lines[-1])["result"]["contents"][0]["text"]
+    except Exception:
+        return None
 
 
 def _parse_coral_read():
-    """coral_read.txt에서 스레드+메시지 스냅샷 추출.
-    파일에는 ```json 블록이 여러 개(# Agents 목록, # Threads and messages)이므로
-    threadId/messages를 가진 스레드 블록을 골라야 한다.
+    """Coral 스레드+메시지 스냅샷 — 라이브 서버(:5555) coral://state 전용.
+    저장/파일 폴백 없음: 서버가 다운이면 빈 목록('저장 없이 라이브').
     반환: 스레드 목록 (threadId, threadName, owningAgentName, participatingAgents, messages[])
     """
-    p = _coral_read_path()
-    if not os.path.exists(p):
-        return []
-    try:
-        with open(p, encoding="utf-8") as f:
-            text = f.read()
-    except Exception:
+    text = _fetch_coral_live_text()
+    if not text:
         return []
     # 모든 ```json [...] ``` 블록 중 스레드(threadId/messages)를 담은 것 선택
     for block in re.findall(r"```json\s*(\[.*?\])\s*```", text, re.DOTALL):
@@ -307,9 +338,8 @@ def _parse_coral_read():
 
 
 def api_coral():
-    """Coral 무전: 실제 메시지 content/author/threadName 포함.
-    coral_read.txt (Coral 브리지 덤프)에서 스레드+메시지 추출,
-    coral-bridge-seen.txt seen 기록도 함께 반환.
+    """Coral 무전: 라이브 서버(:5555) coral://state 전용 (다운 시 빈 목록, 파일 저장/폴백 없음).
+    본문 있는 실제 메시지(content/author/threadName)만 반환.
     """
     threads = _parse_coral_read()
     rows = []
@@ -325,29 +355,6 @@ def api_coral():
                 "content": msg.get("messageText", ""),
                 "mentions": msg.get("mentionAgentNames", []) or [],
             })
-    # seen 기록도 보강 (브리지 레벨 무전)
-    seen = _coral_seen_path()
-    if os.path.exists(seen):
-        try:
-            with open(seen, encoding="utf-8") as f:
-                for line in f.readlines()[-20:]:
-                    line = line.strip()
-                    if not line or "|" not in line:
-                        continue
-                    parts = line.split("|")
-                    tid = parts[0]
-                    # duplicates 방지 (full content 없는 seen 레코드)
-                    if not any(r["thread"] == tid[:8] and r["ts"] == (parts[1] if len(parts) > 1 else "") for r in rows):
-                        rows.append({
-                            "thread": tid[:8],
-                            "threadName": tid[:8],
-                            "ts": parts[1] if len(parts) > 1 else "",
-                            "agent": parts[-1] if len(parts) > 2 else "",
-                            "content": "(본문 없음)",
-                            "mentions": [],
-                        })
-        except Exception:
-            pass
     # threadName 폴백: 비어있으면 thread ID로 채움
     for r in rows:
         if not r.get("threadName"):
@@ -355,35 +362,6 @@ def api_coral():
     # 최신순
     rows.sort(key=lambda r: r.get("ts", ""), reverse=True)
     return rows[:50]
-
-
-def api_state():
-    """실시간 상태 스냅샷: kanban + role summary + coral recent_messages.
-    t_ffe42db2 / t_483edd39 요구사항 (/api/state).
-    """
-    kb = api_kanban()
-    by_status = {}
-    role_counts = {r: 0 for r in ROLES}
-    for r in kb:
-        s = r.get("status", "ready")
-        by_status.setdefault(s, 0)
-        by_status[s] += 1
-        a = r.get("assignee", "")
-        if a in role_counts:
-            role_counts[a] += 1
-    coral = api_coral()
-    return {
-        "kanban": kb,
-        "status_summary": {
-            "total": len(kb),
-            "by_status": by_status,
-            "by_role": role_counts,
-        },
-        "coral": {
-            "recent_messages": coral[:20],
-            "server_up": bool(_check_port("127.0.0.1", 5555)),
-        },
-    }
 
 
 def _log_dir():
@@ -449,12 +427,6 @@ def api_logs_list():
                 files.append({"name": fn, "size": os.path.getsize(fp)})
     files.sort(key=lambda x: x["name"])
     return {"dir": d, "files": files}
-
-
-# ── SSE 스트림 상태 (in-memory, /api/feed) ──────────────────────
-_LAST_KANBAN_HASH = 0
-_LAST_FEED_TS = 0.0
-_FEED_CLIENTS = []
 
 
 # ── 봇 전용 메뉴용 로컬 데이터 저장 ──────────────────────────────
@@ -1206,10 +1178,6 @@ class Handler(BaseHTTPRequestHandler):
             self._send(api_activities())
         elif path == "/api/pm-commands":
             self._send(api_pm_commands())
-        elif path == "/api/state":
-            self._send(api_state())
-        elif path == "/api/feed":
-            self._handle_sse()
         elif path == "/api/pm-tasks":
             self._send(api_pm_tasks())
         elif path == "/api/pm-roadmap":
@@ -1260,49 +1228,6 @@ class Handler(BaseHTTPRequestHandler):
             self._send(api_env_tree())
         else:
             self._send({"error": "unknown path"}, 404)
-
-    def _handle_sse(self):
-        """SSE 스트림: kanban_change / coral_update 이벤트 (3~5초 폴링)."""
-        import time as _t
-        self.send_response(200)
-        self.send_header("Content-Type", "text/event-stream; charset=utf-8")
-        self.send_header("Cache-Control", "no-cache")
-        self.send_header("Connection", "keep-alive")
-        self.send_header("Access-Control-Allow-Origin", "*")
-        self.end_headers()
-
-        def flush():
-            self.wfile.flush()
-
-        # 초기 스냅샷
-        snap = api_state()
-        self._sse_send("state", json.dumps(snap, ensure_ascii=False))
-        flush()
-        last_hash = hash(json.dumps(snap["kanban"], sort_keys=True))
-        last_coral = len(snap["coral"]["recent_messages"])
-        try:
-            while True:
-                _t.sleep(4)
-                kb = api_kanban()
-                h = hash(json.dumps(kb, sort_keys=True))
-                coral = api_coral()
-                if h != last_hash or len(coral) != last_coral:
-                    state = api_state()
-                    self._sse_send("state", json.dumps(state, ensure_ascii=False))
-                    last_hash = h
-                    last_coral = len(coral)
-                flush()
-        except (BrokenPipeError, ConnectionResetError):
-            pass
-        finally:
-            try:
-                self.wfile.close()
-            except Exception:
-                pass
-
-    def _sse_send(self, event, data):
-        payload = (f"event: {event}\ndata: {data}\n\n").encode("utf-8")
-        self.wfile.write(payload)
 
     def do_POST(self):
         parsed = urlparse(self.path)

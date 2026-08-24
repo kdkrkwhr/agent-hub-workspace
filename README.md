@@ -18,7 +18,7 @@
 - **역할별 메뉴**(PM / Dev / Infra / QA / Ops 탭) — 각자 최적화된 입력 화면
 - **팀 로그 대시보드**(Ops 뷰) — 5명 기록이 역할 배지로 구분돼 날짜별 타임라인 표시
 - **실시간 연동 (local 실행형)**: `local/app.py`가 Hermes 칸반·봇 프로필·Coral 무전을
-  실시간으로 읽어 `/api/*`로 제공 (in-memory 캐시 + SSE 스트림)
+  실시간으로 읽어 `/api/*`로 제공 (in-memory 캐시, 수동 새로고침)
 - **백엔드 없음 (정적 버전)** — 모든 데이터는 브라우저 `localStorage`에만 저장
 - **정적 호스팅** — GitHub Pages 그대로 배포 가능
 
@@ -36,8 +36,7 @@ hermes-team-hub/
 ├── local/            # 팀 로컬 실행형 도구 (실시간 agent 연동, 비공개 데이터 포함)
 │   ├── app.py        # stdlib http.server 백엔드 API
 │   │                 #   /, /static/, /health
-│   │                 #   /api/kanban, /api/agents, /api/coral, /api/state
-│   │                 #   /api/feed (SSE)
+│   │                 #   /api/kanban, /api/agents, /api/coral
 │   │                 #   /api/logs, /api/logs-list
 │   │                 #   /api/pm-tasks, /api/pm-roadmap, /api/dev-snippets
 │   │                 #   /api/dev-bugs, /api/infra-status, /api/infra-resources
@@ -77,8 +76,6 @@ python app.py
 | GET  | `/api/kanban` | `hermes kanban list --json` 실시간 snapshot (in-memory 캐시 TTL 5s) |
 | GET  | `/api/agents` | 5 profile SOUL.md 요약 (name/identity/tone + config model/provider) |
 | GET  | `/api/coral` | Coral 브리지 seen 로그 + coral_read.txt 최근 무전 (thread/agent/content) |
-| GET  | `/api/state` | 실시간 상태 스냅샷: kanban + role summary + coral recent_messages + server_up |
-| GET  | `/api/feed` | SSE 스트림 (state 이벤트, 4초 폴링, kanban/coral 변화 감지) |
 | GET  | `/api/logs?name=agent&lines=50` | hermes logs 대체: agent.log / errors.log 직접 읽기 (local 전용) |
 | GET  | `/api/logs-list` | hermes logs list 대체: 로그 디렉터리 파일 목록 |
 | GET  | `/api/infra-status` | 게이트웨이/Coral/Pages/Hub 실시간 상태 (cron 불필요, 매 refresh 신선) |
