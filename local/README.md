@@ -78,3 +78,18 @@ python scripts/build-soul-data.py --apply      # js/soul-data.js 쓰기
 
 ---
 Built by 쿵야 크루 · powered by Hermes Agent
+
+## 작업 실행기·모델 선택 (로컬)
+
+현황의 **작업 실행기**에서 설정 프로젝트 ID를 선택하고 역할별 기본값이나 작업 카드별 예외를 저장하세요. 작업별 선택이 역할 기본값보다 우선합니다. 선택은 다음 실행에 참고할 설정이며, 이 화면에서 실행을 시작하거나 Hermes 담당자·Agent Hub 실행 설정을 바꾸지 않습니다.
+
+Agent Hub가 같은 PC에서 실행 중이면 그 포트(일반 기본값 `8768`)를 Team Hub 실행 전에 지정하세요. 예를 들어 PowerShell에서는:
+
+```powershell
+$env:TEAM_HUB_AGENT_HUB_PORT = "8768"
+python local/app.py
+```
+
+이 설정이 없거나 연결이 끊기면 기존 Hermes 패널과 실행기 기본 모델 선택은 계속 사용할 수 있습니다. 모델 목록은 Agent Hub의 `GET /api/models`만 읽습니다. Claude Code 별칭이나 Codex 목록에 표시되는 것과 실제 계정에서 실행 가능한 것은 다를 수 있습니다. 작업 카드와 Agent Hub 세션은 사용자가 연결해야 합니다. 세션 API에서 실제 모델을 받지 못하면 미확인으로 표시하고 설정값을 실제 모델로 대체하지 않습니다.
+
+선택·연결 설정은 홈 디렉터리의 `.hermes-team-hub/runner-preferences.json`에 별도로 저장합니다. 공개 데모에는 이 UI와 로컬 데이터가 노출되지 않습니다. Agent Hub를 거치지 않는 별도 CLI 세션은 수집하지 않습니다.

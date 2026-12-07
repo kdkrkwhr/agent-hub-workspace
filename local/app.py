@@ -23,12 +23,23 @@ import re
 import subprocess
 import time
 from datetime import datetime
+from pathlib import Path
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse, parse_qs, unquote
+
+try:
+    from .runner_settings import Store
+    from .runner_sources import Hub
+except ImportError:  # python local/app.py
+    from runner_settings import Store
+    from runner_sources import Hub
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PROFILES = "D:/develop/e2e/hermes/profiles"
 PORT = 5000
+# Keep private choices outside the repository and its static file roots.
+RUNNER_STORE = Store(Path.home() / ".hermes-team-hub" / "runner-preferences.json")
+RUNNER_HUB = Hub(os.environ.get("TEAM_HUB_AGENT_HUB_PORT"))
 
 ROLES = ["pm", "dev", "infra", "qa", "ops"]
 
@@ -1089,13 +1100,64 @@ def api_infrastructure() -> dict:
 
 
 class Handler(BaseHTTPRequestHandler):
-    def _send(self, obj, code=200):
+    def _send(self, obj, code=200, *, private=False):
         body = json.dumps(obj, ensure_ascii=False).encode("utf-8")
         self.send_response(code)
         self.send_header("Content-Type", "application/json; charset=utf-8")
-        self.send_header("Access-Control-Allow-Origin", "*")
+        if private:
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("X-Content-Type-Options", "nosniff")
+        else:
+            self.send_header("Access-Control-Allow-Origin", "*")
         self.end_headers()
         self.wfile.write(body)
+
+    def _runner_allowed(self):
+        port = self.server.server_port
+        hosts = {f"localhost:{port}", f"127.0.0.1:{port}"}
+        host = self.headers.get("Host")
+        origin = self.headers.get("Origin")
+        return (host in hosts and (origin is None or origin == f"http://{host}")
+                and self.headers.get("Sec-Fetch-Site") in (None, "none", "same-origin"))
+
+    def _runner_request(self, parsed, *, write=False):
+        def reply(obj, code=200):
+            self._send(obj, code, private=True)
+
+        if not self._runner_allowed():
+            return reply({"error": "로컬 Team Hub 화면에서만 사용할 수 있어요."}, 403)
+        args = parse_qs(parsed.query)
+        project = args.get("project", ["default"])[0]
+        try:
+            if parsed.path == "/api/runner-overview" and not write:
+                return reply({"agentHub": RUNNER_HUB.overview(), "settings": RUNNER_STORE.get(project)})
+            if parsed.path == "/api/runner-session" and not write:
+                task = args.get("task", [""])[0]
+                sid = RUNNER_STORE.get(project)["sessions"].get(task)
+                return reply(RUNNER_HUB.session(sid) if sid else {"state": "unlinked"})
+            if not write:
+                return reply(RUNNER_STORE.get(project))
+            if self.headers.get_content_type() != "application/json":
+                return reply({"error": "JSON 요청만 지원해요."}, 415)
+            size = int(self.headers.get("Content-Length", 0))
+            if not 0 < size <= 8192:
+                return reply({"error": "설정 요청 크기가 올바르지 않아요."}, 400)
+            req = json.loads(self.rfile.read(size))
+            if not isinstance(req, dict) or set(req) != {"group", "key", "value"}:
+                raise ValueError("설정 형식이 올바르지 않아요.")
+            group, key, choice = req["group"], req["key"], req["value"]
+            models, sessions = {}, set()
+            if group == "sessions" and choice is not None:
+                sessions = {s["id"] for s in (RUNNER_HUB.sessions() or [])}
+            elif isinstance(choice, dict) and choice.get("model") is not None:
+                models = {k: {o["id"] for o in v["options"]} for k, v in RUNNER_HUB.options().items()}
+            result = RUNNER_STORE.set(project, group, key, choice, models, sessions)
+            return reply(result)
+        except (ValueError, TypeError) as exc:
+            public_message = str(exc) if type(exc) is ValueError else "설정 요청을 확인해 주세요."
+            return reply({"error": public_message}, 400)
+        except OSError:
+            return reply({"error": "로컬 설정을 읽거나 저장하지 못했어요."}, 500)
 
     # 허미스 CLI 실행 (화이트리스트 제한)
     HERMES_ALLOWED = [
@@ -1162,6 +1224,8 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         parsed = urlparse(self.path)
         path = parsed.path
+        if path in ("/api/runner-settings", "/api/runner-overview", "/api/runner-session"):
+            return self._runner_request(parsed)
         if path == "/" or path == "/index.html":
             self._send_file("local/index.html")
         elif path.startswith("/local/"):
@@ -1232,6 +1296,8 @@ class Handler(BaseHTTPRequestHandler):
     def do_POST(self):
         parsed = urlparse(self.path)
         path = parsed.path
+        if path == "/api/runner-settings":
+            return self._runner_request(parsed, write=True)
         # path → data 파일명 매핑
         m = {
             "/api/pm-tasks": "pm_tasks.json",

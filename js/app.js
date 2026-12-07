@@ -190,7 +190,9 @@
         '<div class="st ' + statusClass(r.status) + '">' + statusLabel(r.status) + '</div>' +
         '<div><div class="title">' + esc(r.title) + '</div>' +
         '<div class="meta">' + badge(r.assignee) + ' <span class="tid">' + esc(r.id) + '</span>' + (r.created ? ' · ' + esc(r.created) : '') + '</div></div>' +
-        '<div class="meta">' + esc(r.created || "") + '</div>' +
+        '<div class="meta">' + esc(r.created || "") +
+          (document.getElementById('runner-panel') && r.id ? '<br><button type="button" class="runner-card-link" data-runner-card="' + esc(r.id).replace(/"/g, '&quot;') + '">실행기 설정</button>' : '') +
+          '</div>' +
       '</div>';
     }).join("") || '<div class="empty">조건에 맞는 카드가 없습니다.</div>';
     var el = document.getElementById(elId);
@@ -974,6 +976,7 @@
     renderDashKanban();
     renderCoralStream();
     renderTimelineDash();
+    if (global.refreshRunnerPanel) global.refreshRunnerPanel();
   }
 
   if (document.readyState === "loading") {

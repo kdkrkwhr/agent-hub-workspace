@@ -61,6 +61,18 @@
     .eval-grade{font-size:11px;color:#1a1a1a;font-weight:700;border-radius:6px;padding:2px 8px;}
     .eval-note{font-size:12px;color:var(--muted);margin-top:6px;}
   </style>
+  <style>
+    #runner-panel{margin:12px 0}
+    #runner-panel h4{margin:0 0 8px}
+    .runner-note{color:var(--muted);margin:8px 0;font-size:13px;overflow-wrap:anywhere}
+    .runner-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;margin:14px 0}
+    .runner-fields{display:flex;flex-wrap:wrap;align-items:end;gap:8px 12px;margin:8px 0}
+    .runner-fields label{display:grid;gap:4px;min-width:0;font-size:13px}
+    .runner-fields input,.runner-fields select,.runner-fields button,.runner-card-link{font:inherit;color:inherit;background:var(--card,#172133);border:1px solid var(--border,#60708b);border-radius:6px;padding:6px 8px;max-width:min(100%,26ch)}
+    .runner-fields input,.runner-fields select{width:100%;min-width:0}
+    .runner-fields button,.runner-card-link{cursor:pointer}
+    .runner-card-link{margin-top:4px}
+  </style>
 </head>
 <body>
   <aside class="side">
@@ -112,6 +124,43 @@
       </div>
       <div id="infra-band" class="infra-band"></div>
       <div class="card roster-top"><h3>🤖 봇 로스터 (5인조)</h3><div id="roster" class="roster-grid"></div></div>
+      <section class="card" id="runner-panel" aria-labelledby="runner-title">
+        <h3 id="runner-title">작업 실행기</h3>
+        <p class="runner-note">다음 실행에 사용할 선택을 저장해요. 이 화면에서는 작업을 시작하거나 진행 중인 실행을 바꾸지 않아요.</p>
+        <form id="runner-project-form" class="runner-fields">
+          <label>설정 프로젝트 ID <input id="runner-project" required maxlength="80" pattern="[A-Za-z0-9][A-Za-z0-9_.\-]{0,79}" value="default"></label>
+          <button type="submit">설정 불러오기</button>
+          <span id="runner-hub-state" class="runner-note"></span>
+        </form>
+        <div class="runner-grid">
+          <form id="runner-role-form">
+            <h4>역할별 기본값</h4>
+            <div class="runner-fields">
+              <label>역할 <select id="runner-role"></select></label>
+              <label>실행기 <select id="runner-role-choice"></select></label>
+              <label>모델 <select id="runner-role-model"></select></label>
+              <button type="submit">기본값 저장</button>
+            </div>
+          </form>
+          <form id="runner-task-form">
+            <h4>작업별 선택</h4>
+            <div class="runner-fields">
+              <label>작업 카드 <select id="runner-task" required></select></label>
+              <label>실행기 <select id="runner-task-choice"></select></label>
+              <label>모델 <select id="runner-task-model"></select></label>
+              <button type="submit">작업 선택 저장</button>
+            </div>
+            <p id="runner-effective" class="runner-note"></p>
+          </form>
+        </div>
+        <form id="runner-session-form" class="runner-fields">
+          <label>Agent Hub 세션 연결 <select id="runner-session"></select></label>
+          <button type="submit">연결 저장</button>
+          <button type="button" id="runner-observe">상태 다시 확인</button>
+        </form>
+        <p id="runner-observed" class="runner-note"></p>
+        <p id="runner-feedback" class="runner-note" role="status" aria-live="polite"></p>
+      </section>
       <div class="card health-top"><h3>🔌 연결 / 헬스</h3><div id="health" class="health-grid"></div></div>
       <div class="dash3">
         <div id="dash-left" class="dash-col">
@@ -246,6 +295,7 @@
       <div id="modal-body" class="modal-body md"></div>
     </div>
   </div>
+  <script src="/static/js/runner-panel.js"></script>
   <script src="/static/js/app.js"></script>
 </body>
 </html>
