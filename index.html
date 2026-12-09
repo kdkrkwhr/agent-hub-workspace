@@ -677,7 +677,11 @@
       last.textContent = '마지막 실행: '+nowStr();
       if(HAS_BACKEND){
         try{
-          const resp = await fetch('/api/hermes-exec?cmd='+encodeURIComponent(full));
+          const resp = await fetch('/api/hermes-exec', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({cmd: full})
+          });
           const j = await resp.json();
           st.className = j.ok ? 'dot ok' : 'dot bad';
           out.textContent = '$ '+full+'\n'+(j.output || '(출력 없음)');

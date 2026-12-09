@@ -1100,19 +1100,19 @@ def api_infrastructure() -> dict:
 
 
 class Handler(BaseHTTPRequestHandler):
-    def _send(self, obj, code=200, *, private=False):
+    def _send(self, obj, code=200):
         body = json.dumps(obj, ensure_ascii=False).encode("utf-8")
         self.send_response(code)
         self.send_header("Content-Type", "application/json; charset=utf-8")
-        if private:
-            self.send_header("Cache-Control", "no-store")
-            self.send_header("X-Content-Type-Options", "nosniff")
-        else:
-            self.send_header("Access-Control-Allow-Origin", "*")
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("X-Content-Type-Options", "nosniff")
+        if code == 405:
+            self.send_header("Allow", "POST")
         self.end_headers()
         self.wfile.write(body)
 
-    def _runner_allowed(self):
+    def _local_request_allowed(self):
         port = self.server.server_port
         hosts = {f"localhost:{port}", f"127.0.0.1:{port}"}
         host = self.headers.get("Host")
@@ -1121,11 +1121,7 @@ class Handler(BaseHTTPRequestHandler):
                 and self.headers.get("Sec-Fetch-Site") in (None, "none", "same-origin"))
 
     def _runner_request(self, parsed, *, write=False):
-        def reply(obj, code=200):
-            self._send(obj, code, private=True)
-
-        if not self._runner_allowed():
-            return reply({"error": "로컬 Team Hub 화면에서만 사용할 수 있어요."}, 403)
+        reply = self._send
         args = parse_qs(parsed.query)
         project = args.get("project", ["default"])[0]
         try:
@@ -1137,8 +1133,6 @@ class Handler(BaseHTTPRequestHandler):
                 return reply(RUNNER_HUB.session(sid) if sid else {"state": "unlinked"})
             if not write:
                 return reply(RUNNER_STORE.get(project))
-            if self.headers.get_content_type() != "application/json":
-                return reply({"error": "JSON 요청만 지원해요."}, 415)
             size = int(self.headers.get("Content-Length", 0))
             if not 0 < size <= 8192:
                 return reply({"error": "설정 요청 크기가 올바르지 않아요."}, 400)
@@ -1177,10 +1171,8 @@ class Handler(BaseHTTPRequestHandler):
         "hermes logs",
         "hermes logs errors",
     ]
-    def _handle_hermes_exec(self, parsed):
+    def _handle_hermes_exec(self, cmd):
         import shlex
-        qs = parse_qs(parsed.query)
-        cmd = (qs.get("cmd") or [""])[0].strip()
         # hermes logs -f 스트리밍 플래그는 블로킹 무한 루프 → 논-스트리밍 모드로 변환
         # (브라우저에서 -f 실시간 스트리밍은 /api/logs?name=agent 폴링으로 대체)
         exec_cmd = cmd
@@ -1199,12 +1191,12 @@ class Handler(BaseHTTPRequestHandler):
 
     def _send_file(self, path: str, code=200):
         """정적 파일 서빙 (css/style.css, js/*.js 등)."""
-        full = os.path.normpath(os.path.join(ROOT, path))
-        # path traversal 방지 (형제 디렉터리 프리픽스 우회 차단 위해 sep 포함 비교)
-        root_n = os.path.normpath(ROOT)
-        if full != root_n and not full.startswith(root_n + os.sep):
-            self._send({"error": "forbidden"}, 403)
+        public = {"index.html", "local/index.html", "css/style.css", "js/app.js",
+                  "js/store.js", "js/soul-data.js", "js/runner-panel.js"}
+        if path not in public:
+            self._send({"error": "not found"}, 404)
             return
+        full = os.path.join(ROOT, path)
         if not os.path.isfile(full):
             self._send({"error": "not found"}, 404)
             return
@@ -1216,7 +1208,7 @@ class Handler(BaseHTTPRequestHandler):
             body = f.read()
         self.send_response(code)
         self.send_header("Content-Type", ctype)
-        self.send_header("Access-Control-Allow-Origin", "*")
+        self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("Content-Length", str(len(body)))
         self.end_headers()
         self.wfile.write(body)
@@ -1224,6 +1216,8 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         parsed = urlparse(self.path)
         path = parsed.path
+        if path.startswith("/api/") and not self._local_request_allowed():
+            return self._send({"error": "로컬 Team Hub 화면에서만 사용할 수 있어요."}, 403)
         if path in ("/api/runner-settings", "/api/runner-overview", "/api/runner-session"):
             return self._runner_request(parsed)
         if path == "/" or path == "/index.html":
@@ -1285,7 +1279,7 @@ class Handler(BaseHTTPRequestHandler):
         elif path == "/health":
             self._send({"status": "ok", "msg": "hermes-team-hub local backend"})
         elif path == "/api/hermes-exec":
-            self._handle_hermes_exec(parsed)
+            self._send({"error": "명령 실행에는 JSON POST가 필요합니다."}, 405)
         elif path == "/api/env-map":
             self._send(api_env_map())
         elif path == "/api/env-tree":
@@ -1296,6 +1290,10 @@ class Handler(BaseHTTPRequestHandler):
     def do_POST(self):
         parsed = urlparse(self.path)
         path = parsed.path
+        if not self._local_request_allowed():
+            return self._send({"error": "로컬 Team Hub 화면에서만 사용할 수 있어요."}, 403)
+        if self.headers.get_content_type() != "application/json":
+            return self._send({"error": "JSON 요청만 지원합니다."}, 415)
         if path == "/api/runner-settings":
             return self._runner_request(parsed, write=True)
         # path → data 파일명 매핑
@@ -1309,12 +1307,16 @@ class Handler(BaseHTTPRequestHandler):
             "/api/ops-commands": "ops_commands.json",
             "/api/infra-resources": "infra_resources.json",
         }
-        if path in m:
+        if path in m or path == "/api/hermes-exec":
             try:
                 length = int(self.headers.get("Content-Length", 0))
-                body = self.rfile.read(length) if length else b"{}"
-                raw = body.decode("utf-8", errors="replace")
-                obj = json.loads(raw) if raw.strip() else {}
+                if not 0 < length <= 2 * 1024 * 1024:
+                    return self._send({"error": "요청 크기를 확인하세요."}, 413)
+                obj = json.loads(self.rfile.read(length))
+                if path == "/api/hermes-exec":
+                    if not isinstance(obj, dict) or not isinstance(obj.get("cmd"), str):
+                        return self._send({"error": "실행할 명령을 확인하세요."}, 400)
+                    return self._handle_hermes_exec(obj["cmd"].strip())
                 _save_json(m[path], obj)
                 self._send({"ok": True, "saved": m[path]})
             except Exception as e:

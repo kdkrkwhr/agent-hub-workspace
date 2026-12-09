@@ -107,3 +107,46 @@ class RunnerHTTP(unittest.TestCase):
     def test_agent_redirect_is_not_followed(self):
         with self.assertRaises(OSError):
             Hub(self.hub.server_port)._read('/unexpected')
+
+    def test_log_access_is_checked_before_read(self):
+        with patch.object(app, 'api_logs', return_value={'output': 'fixture'}) as read:
+            for headers in ({'Origin': 'https://other.example'}, {'Host': 'other.example'},
+                            {'Sec-Fetch-Site': 'cross-site'}):
+                with self.subTest(headers=headers):
+                    status, response_headers, _ = self.call('/api/logs', headers=headers)
+                    self.assertEqual(status, 403)
+                    self.assertNotIn('Access-Control-Allow-Origin', response_headers)
+            read.assert_not_called()
+            status, response_headers, payload = self.call('/api/logs')
+            self.assertEqual((status, payload), (200, {'output': 'fixture'}))
+            self.assertEqual(response_headers['Cache-Control'], 'no-store')
+            self.assertNotIn('Access-Control-Allow-Origin', response_headers)
+
+    def test_command_dispatch_requires_a_local_json_post(self):
+        path = '/api/hermes-exec'
+        body = {'cmd': 'hermes cron list'}
+        with patch.object(app.subprocess, 'run') as run:
+            run.return_value.stdout = 'fixture'
+            run.return_value.stderr = ''
+            run.return_value.returncode = 0
+            status, headers, _ = self.call(path)
+            self.assertEqual((status, headers['Allow']), (405, 'POST'))
+            self.assertEqual(self.call(path, body, {'Origin': 'https://other.example'})[0], 403)
+            self.assertEqual(self.call(path, body, {'Content-Type': 'text/plain'})[0], 415)
+            self.assertEqual(self.call(path, {'cmd': 'unknown'})[0], 403)
+            run.assert_not_called()
+            status, _, payload = self.call(path, body)
+            self.assertEqual((status, payload['output']), (200, 'fixture'))
+            run.assert_called_once()
+
+    def test_static_assets_exclude_repository_documents(self):
+        self.assertEqual(self.call('/static/README.md')[0], 404)
+        self.assertEqual(self.call('/local/README.md')[0], 404)
+        conn = http.client.HTTPConnection('127.0.0.1', self.team.server_port, timeout=2)
+        try:
+            conn.request('GET', '/static/css/style.css')
+            response = conn.getresponse()
+            self.assertEqual(response.status, 200)
+            self.assertIsNone(response.getheader('Access-Control-Allow-Origin'))
+        finally:
+            conn.close()
