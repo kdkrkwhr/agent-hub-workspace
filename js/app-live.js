@@ -697,6 +697,11 @@
   }
 
   /* ── 에이전트 통신 ──────────────────────────────────── */
+  function threadLabel(name) {
+    name = String(name || "");
+    return name.charAt(0) === "#" ? name : "#" + name;
+  }
+
   function coralThreads() {
     var by = {}, order = [];
     store.coral.forEach(function (m) {
@@ -705,7 +710,10 @@
       by[k].push(m);
     });
     return order.map(function (k) {
-      var list = by[k].slice().sort(function (a, b) { return a.ts < b.ts ? -1 : a.ts > b.ts ? 1 : 0; });
+      var list = by[k].slice().sort(function (a, b) {
+        if (a.ts !== b.ts) return a.ts < b.ts ? -1 : 1;
+        return (a.seq || 0) - (b.seq || 0);
+      });
       return { key: k, name: (list[0] && list[0].threadName) || k, msgs: list };
     });
   }
@@ -759,7 +767,7 @@
         lastAgent = m.agent;
       });
       return '<div class="thread-block" data-thread-block="' + esc(t.key) + '">' +
-        '<div class="thread-head"><b>#' + esc(t.name) + "</b>" +
+        '<div class="thread-head"><b>' + esc(threadLabel(t.name)) + "</b>" +
         '<span class="thread-sub">' + t.msgs.length + "개 메시지</span></div>" + html + "</div>";
     }).join("") : '<div class="empty">해당 역할의 무전이 없습니다.</div>';
 
@@ -774,9 +782,9 @@
   function renderCoralComposer() {
     var sel = $("#coral-thread");
     if (!sel) return;
-    var threads = coralThreads().slice().reverse();
+    var threads = coralThreads();
     sel.innerHTML = threads.map(function (t) {
-      return '<option value="' + esc(t.key) + '">#' + esc(t.name) + "</option>";
+      return '<option value="' + esc(t.key) + '">' + esc(threadLabel(t.name)) + "</option>";
     }).join("");
     if (ui.coralThread && threads.some(function (t) { return t.key === ui.coralThread; })) sel.value = ui.coralThread;
     else if (threads.length) { ui.coralThread = threads[0].key; sel.value = ui.coralThread; }
@@ -1091,8 +1099,13 @@
         $("#task-form").reset();
         return load().then(function () {
           var n = (r.cards || []).length;
+          var target = mode === "pm" ? "pm" : mode;
+          ui.filters[target] = { status: "all", q: "" };
+          var fb = $('.filters[data-filters="' + target + '"]');
+          if (fb) { fb.dataset.built = ""; fb.innerHTML = ""; }
+          renderAllKanban();
           toast("지시서를 카드 " + n + "장으로 등록했어요");
-          switchTab(mode === "pm" ? "pm" : mode);
+          switchTab(target);
           $$(".subtab", document.getElementById("view-" + (mode === "pm" ? "pm" : mode))).forEach(function (x, i) { if (i === 0) x.click(); });
         });
       });
@@ -1104,8 +1117,7 @@
       fillRoleForm();
     });
     $("#runner-role-choice").addEventListener("change", function (e) {
-      var cur = store.settings.roles[ui.rolePick] || {};
-      $("#runner-role-model").innerHTML = modelOptions(e.target.value, cur.model);
+      $("#runner-role-model").innerHTML = modelOptions(e.target.value, "");
       $("#runner-role-model").disabled = !e.target.value || e.target.value === "hermes";
     });
     $("#runner-role-form").addEventListener("submit", function (e) {
@@ -1124,11 +1136,7 @@
     });
     $("#runner-task").addEventListener("change", function (e) { ui.taskPick = e.target.value; fillTaskForm(); });
     $("#runner-task-choice").addEventListener("change", function (e) {
-      var key = $("#runner-task").value;
-      var override = store.settings.tasks[key];
-      var base = override || (store.cards.filter(function (c) { return c.id === key; })[0] ?
-        store.settings.roles[store.cards.filter(function (c) { return c.id === key; })[0].assignee] : null);
-      $("#runner-task-model").innerHTML = modelOptions(e.target.value, base ? base.model : "");
+      $("#runner-task-model").innerHTML = modelOptions(e.target.value, "");
       $("#runner-task-model").disabled = !e.target.value || e.target.value === "hermes";
     });
     $("#runner-task-form").addEventListener("submit", function (e) {

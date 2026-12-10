@@ -6,6 +6,7 @@
 
   var SRC = global.AH_DATA || {};
   var state = clone(SRC);
+  var msgSeq = 0;
 
   function clone(v) { return JSON.parse(JSON.stringify(v)); }
   function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
@@ -140,7 +141,8 @@
       if (u === "/api/coral") {
         var msg = {
           thread: body.thread, threadName: body.threadName || body.thread,
-          ts: nowStr(), agent: "user", content: body.text, mentions: body.agents || []
+          ts: nowStr(), agent: "user", content: body.text, mentions: body.agents || [],
+          seq: ++msgSeq
         };
         state.coral.unshift(msg);
         return { ok: true, message: msg };
@@ -150,7 +152,8 @@
         var pool = (state.replies[role] || state.replies.pm);
         var reply = {
           thread: body.thread, threadName: body.threadName || body.thread,
-          ts: nowStr(), agent: role, content: pool[Math.floor(Math.random() * pool.length)]
+          ts: nowStr(), agent: role, content: pool[Math.floor(Math.random() * pool.length)],
+          seq: ++msgSeq
         };
         state.coral.unshift(reply);
         return { ok: true, message: reply };
