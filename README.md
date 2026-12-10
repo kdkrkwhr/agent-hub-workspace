@@ -1,154 +1,106 @@
-# 🍄 hermes-team-hub
+# Agent Hub
 
-쿵야 크루(🧄PM · 🧅Dev · 🧄Infra · 🥗QA · 🍄Ops)를 위한 **팀 허브** 사이트.
+**Claude와 Codex가 함께 일하는 AI 작업실** — 내 PC에서 Claude Code와 Codex CLI를 역할별로 연결해 쓰는 로컬 멀티 에이전트 작업실입니다.
 
-[공개 데모 열기](https://kdkrkwhr.github.io/agent-hub-workspace/) · [로컬 실행 안내](local/README.md)
+- **공개 데모 (GitHub Pages)**: https://kdkrkwhr.github.io/agent-hub-workspace/
+  - 정적 페이지입니다. 예시 프로젝트(`library-search`)의 화면과 기록으로 구성했고, 버튼은 실제 실행 대신 안내만 보여 줍니다.
+- **로컬 실행형**: 이 저장소의 `local/` 폴더 → `python local/app.py` → http://localhost:5000
+- **업무 API**: [kdkrkwhr/agent-hub](https://github.com/kdkrkwhr/agent-hub) 저장소를 이 저장소와 나란히 둡니다.
 
-## 정적 데모와 로컬 대시보드
+## 무엇을 하는가
 
 ```mermaid
 flowchart LR
-    sample["예시 팀 데이터"] --> pages["GitHub Pages · 역할별 대시보드"]
-    pages -->|"선택한 탭 저장"| browser["브라우저 localStorage"]
-    hermes["Hermes 칸반 · 봇 프로필"] --> api["local/app.py · HTTP API"]
-    coral["Coral 무전 기록"] --> api
-    api --> live["로컬 대시보드 · 실시간 패널"]
+    brief["프로젝트 폴더 + 지시서(.md)"] --> hub["local/app.py · 업무 등록"]
+    hub --> pm["PM AI · 카드 분배"]
+    pm --> work["개발 · 인프라 AI · 프로젝트 사본"]
+    work --> qa["QA AI · 실제 테스트"]
+    qa --> ops["운영 AI · 결과 보고서"]
+    ops --> out["보고서 · 변경 파일 ZIP/패치"]
+    claude["Claude Code"] -. 역할별 설정 .-> pm
+    codex["Codex CLI"] -. 역할별 설정 .-> work
 ```
 
-공개 데모에서 역할별 화면을 둘러볼 수 있습니다. 내 팀의 칸반·에이전트·무전을 보려면 저장소 루트에서 `python local/app.py`를 실행한 뒤 [로컬 대시보드](http://localhost:5000)를 여세요. 연결 경로는 [환경 설정 예시](.env.example)에서 확인할 수 있습니다.
+프로젝트 폴더와 Markdown 지시서를 건네면 PM이 업무를 카드로 나눕니다. 개발·인프라 AI가 프로젝트 사본에서 작업하고,
+QA가 실제 테스트를 돌린 뒤 운영 담당이 변경 전후와 테스트 결과를 보고서로 정리합니다.
 
-## 특징
-
-- **역할별 메뉴**(PM / Dev / Infra / QA / Ops 탭) — 각자 최적화된 입력 화면
-- **팀 로그 대시보드**(Ops 뷰) — 5명 기록이 역할 배지로 구분돼 날짜별 타임라인 표시
-- **실시간 연동 (local 실행형)**: `local/app.py`가 Hermes 칸반·봇 프로필·Coral 무전을
-  실시간으로 읽어 `/api/*`로 제공 (in-memory 캐시, 수동 새로고침)
-- **백엔드 없음 (정적 버전)** — 모든 데이터는 브라우저 `localStorage`에만 저장
-- **정적 호스팅** — GitHub Pages 그대로 배포 가능
-
-## 구조
-
-```
-agent-hub-workspace/
-├── index.html        # 골격 + 탭 네비게이션 (정적 Pages 버전)
-├── css/style.css     # 테마(다크) + 역할별 배지 색상
-├── js/store.js       # 공유 데이터 레이어 (localStorage)
-├── js/app.js         # 골격 index.html 전용 (역할별 뷰 렌더링 + 탭 전환)
-├── js/soul-data.js   # build-soul-data.py 자동 생성 (SOUL.md → JS 객체)
-├── scripts/
-│   └── build-soul-data.py   # SOUL.md → js/soul-data.js (봇 소개 카드 자동생성)
-├── local/            # 팀 로컬 실행형 도구 (실시간 agent 연동, 비공개 데이터 포함)
-│   ├── app.py        # stdlib http.server 백엔드 API
-│   │                 #   /, /static/, /health
-│   │                 #   /api/kanban, /api/agents, /api/coral
-│   │                 #   /api/logs, /api/logs-list
-│   │                 #   /api/pm-tasks, /api/pm-roadmap, /api/dev-snippets
-│   │                 #   /api/dev-bugs, /api/infra-status, /api/infra-resources
-│   │                 #   /api/qa-checklist, /api/qa-coverage
-│   │                 #   /api/ops-briefing, /api/ops-commands
-│   ├── index.html    # 로컬 전용 대시보드 (실시간 패널 + 인프라 라이브밴드)
-│   ├── README.md     # local 전용 가이드
-│   ├── team_hub.py   # 팀 작업일지 CLI (work-log hub)
-│   └── team_hub/     # team_hub 패키지 (model.py + data/)
-│       ├── __init__.py
-│       ├── model.py  # JSONL 데이터 모델
-│       └── data/     # activities.jsonl (런타임 생성, .gitignore)
-├── .env.example        # 빌드 시크릿 / 설정 (HERMES_PROJECT_ROOT 등)
-├── .gitignore
-└── README.md
-```
-
-## `local/` — 로컬 실행형 백엔드 (stdlib `http.server`)
-
-`local/` 폴더는 팀 멤버가 로컬에서 실행하는 실시간 허브입니다.
-**Flask가 아니라 Python 표준 라이브러리 `http.server`만 사용**합니다
-(의존성 0, 별도 설치 불필요 — Python 3.11+ 권장).
-
-```bash
-cd local
-python app.py
-# -> http://localhost:5000
-```
-
-### API 엔드포인트 목록
-
-| 메서드 | 경로 | 설명 |
-|--------|------|------|
-| GET  | `/` | `local/index.html` (대시보드) |
-| GET  | `/static/<path>` | `css/style.css`, `js/*` 등 정적 파일 |
-| GET  | `/health` | 서버 상태 확인 |
-| GET  | `/api/kanban` | `hermes kanban list --json` 실시간 snapshot (in-memory 캐시 TTL 5s) |
-| GET  | `/api/agents` | 5 profile SOUL.md 요약 (name/identity/tone + config model/provider) |
-| GET  | `/api/coral` | Coral 브리지 seen 로그 + coral_read.txt 최근 무전 (thread/agent/content) |
-| GET  | `/api/logs?name=agent&lines=50` | hermes logs 대체: agent.log / errors.log 직접 읽기 (local 전용) |
-| GET  | `/api/logs-list` | hermes logs list 대체: 로그 디렉터리 파일 목록 |
-| GET  | `/api/infra-status` | 게이트웨이/Coral/Pages/Hub 실시간 상태 (cron 불필요, 매 refresh 신선) |
-| GET  | `/api/dev-bugs` | QA 반려(blocked) 카드 필터 |
-| GET  | `/api/{pm-tasks,pm-roadmap,dev-snippets,qa-checklist,qa-coverage,ops-briefing,ops-commands,infra-resources}` | 로컬 저장 JSON (게이트웨이·Infra·QA·Ops 전용 메뉴 데이터) |
-| POST | `/api/{pm-tasks,...}` | 로컬 저장 JSON 쓰기 |
-
-### team_hub CLI
-
-5-profile fleet(pm/dev/infra/qa/ops)의 일일 작업 기록을
-중앙에서 기록·조회·리포트하는 CLI 허브입니다.
-JSONL(`local/team_hub/data/activities.jsonl`)로 저장되며 외부 의존성이 없습니다.
-
-```bash
-cd local
-
-# 오늘 활동 기록 (role: pm|dev|infra|qa|ops)
-python team_hub.py log dev "team_hub CLI 구현 완료" --card t_53282abb --tag cli
-
-# 오늘 전체 보기
-python team_hub.py view
-python team_hub.py timeline      # role별 그룹
-python team_hub.py report        # EOD 마크다운 요약
-
-# 필터링
-python team_hub.py view --role qa --ts
-python team_hub.py view --card t_53282abb
-
-# (dev) 오늘 기록 전체 삭제
-python team_hub.py reset
-```
-
-#### 서브커드
-
-| 명령 | 설명 | 옵션 |
-|------|------|------|
-| `log` | 활동 1건 기록 | `--date`, `--card`, `--action`, `--detail`, `--tag` |
-| `view` | 날짜별 목록 | `--role`, `--card`, `--ts` |
-| `timeline` | role별 타임라인 | (날짜) |
-| `report` | EOD 마크다운 요약 | (날짜) |
-| `reset` | (dev) 날짜 기록 삭제 | (날짜) |
+- **역할별 AI 설정** — PM·개발·인프라·QA·운영마다 제공자(Anthropic Claude / OpenAI Codex)와 모델을 따로 저장
+- **업무 등록** — 프로젝트 폴더와 지시서(`.md`)를 고르고 등록, QA 테스트 명령은 프로젝트에서 자동 감지
+- **업무별 에이전트 통신** — 에이전트끼리 주고받는 질문·답변을 읽고, 원하는 담당자를 골라 직접 메시지 발송
+- **업무 칸반** — 지시서가 나뉜 카드의 담당·진행·완료 상태를 한 화면에서 확인
+- **업무 결과 보고서** — 변경 전후, 실행한 QA 테스트, 바뀐 파일 목록과 ZIP·패치 내려받기
+- **로컬 실행** — 작업 기록과 파일은 내 PC에서만 다뤄지고, 외부 서버로 보내지 않습니다
 
 ## 실행
 
-로컬에서 열기:
+```bash
+# 1) 두 저장소를 나란히 둡니다.
+git clone https://github.com/kdkrkwhr/agent-hub-workspace.git
+git clone https://github.com/kdkrkwhr/agent-hub.git
+
+# 2) Workspace 저장소에서 로컬 앱을 실행합니다.
+cd agent-hub-workspace
+python local/app.py        # -> http://localhost:5000
+```
+
+Python 3.11 이상과 사용할 Claude Code·Codex CLI 로그인이 필요합니다.
+브라우저에서 **역할별 AI 설정**의 제공자·모델을 저장한 뒤, 프로젝트 폴더와 지시서를 등록하면 됩니다.
+
+프로그램은 무료이며, Claude·Codex 이용에는 연결한 계정의 이용 조건이 적용됩니다.
+모델 별칭은 Claude Code·Codex 목록에 표시되는 것과 실제 계정에서 실행 가능한 것이 다를 수 있습니다.
+
+## 저장소 구조
+
+```
+agent-hub-workspace/
+├── index.html          # 공개 데모 페이지 (GitHub Pages 진입점, 정적)
+├── css/demo.css        # 데모 페이지 스타일
+├── js/demo.js          # 데모 페이지 동작 (예시 데이터 · 안내 토스트)
+├── css/style.css       # 로컬 대시보드 테마
+├── js/                 # 로컬 대시보드 스크립트 (app.js, runner-panel.js, store.js …)
+├── local/              # 로컬 실행형 (stdlib http.server, 의존성 없음)
+│   ├── app.py          # 로컬 API 서버 (/api/*)
+│   ├── index.html      # 로컬 대시보드
+│   ├── runner_settings.py   # 역할별·작업별 실행기/모델 선택 저장
+│   ├── runner_sources.py    # Agent Hub 루프백 API 읽기 전용 어댑터
+│   ├── team_hub.py     # 팀 작업일지 CLI
+│   └── README.md       # local 전용 가이드
+├── scripts/            # 보조 스크립트 (SOUL.md → js/soul-data.js 등)
+└── tests/              # 로컬 서버·실행기 테스트
+```
+
+## 로컬 실행형 (`local/`)
+
+`local/`은 팀 멤버가 자기 PC에서 실행하는 허브입니다. Flask가 아니라 Python 표준 라이브러리 `http.server`만 사용합니다.
 
 ```bash
-# 정적 Pages 버전 (데모용)
-python -m http.server 8000   # 후 http://localhost:8000
-
-# 실시간 agent 연동 (추천)
 cd local
-python app.py                # -> http://localhost:5000
+python app.py     # -> http://localhost:5000
 ```
 
-## hermes-env 연계 (예정)
+주요 엔드포인트:
 
-`hermes-env`의 `profiles/{pm,dev,infra,qa,ops}/SOUL.md`를 fetch해
-각 봇 소개 카드를 자동 렌더링하는 연계(B+C 방식)를 진행 중입니다.
-`HERMES_PROJECT_ROOT` env 로 루트 지정 (기본값: `D:/develop/e2e/hermes`).
+| 메서드 | 경로 | 설명 |
+|--------|------|------|
+| GET | `/` | `local/index.html` (로컬 대시보드) |
+| GET | `/static/<path>` | `css/style.css`, `js/*` 등 정적 파일 |
+| GET | `/health` | 서버 상태 확인 |
+| GET | `/api/kanban` | 칸반 스냅샷 |
+| GET | `/api/agents` | 역할 프로필 요약 |
+| GET | `/api/coral` | 에이전트 통신 로그 |
+| GET | `/api/logs`, `/api/logs-list` | 에이전트 로그 조회 |
+| GET | `/api/infra-status` | 게이트웨이·허브 상태 |
+| GET·POST | `/api/{pm-tasks,dev-snippets,qa-checklist,qa-coverage,ops-briefing,infra-resources}` | 로컬 저장 데이터 |
 
-```bash
-python scripts/build-soul-data.py --apply
-```
+역할별·작업별 실행기 선택과 세션 연결 설정은 홈 디렉터리의 `.hermes-team-hub/runner-preferences.json`에 저장되며,
+공개 데모에는 이 설정과 로컬 데이터가 포함되지 않습니다.
 
-## 제약
+## 공개 데모 페이지
 
-- 외부 API/서버/DB 호출 없음 (완전 정적, Pages 버전)
-- 기기별로 localStorage가 분리되므로, 팀 공유는 export/공유 방식으로 보완 예정
+`index.html`은 백엔드 없이 동작하는 정적 페이지입니다. 예시 프로젝트 `library-search`의 등록 화면, 역할별 AI 설정,
+에이전트 통신 기록, 결과 보고서를 그대로 옮겨 왔고, 버튼을 누르면 실제 실행 대신 안내 문구만 표시합니다.
+데모 데이터는 `js/demo.js`에 들어 있습니다.
 
----
-Built by 쿵야 크루 · powered by Hermes Agent
+## 라이선스 / 문의
+
+개인 프로젝트입니다. 문의는 GitHub 이슈로 남겨 주세요.
