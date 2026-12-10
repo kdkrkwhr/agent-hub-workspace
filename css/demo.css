@@ -132,7 +132,7 @@ a:hover { text-decoration: underline; }
 }
 
 /* ── 섹션 공통 ───────────────────────────────────────────── */
-section.block { padding: 54px 0; border-top: 1px solid var(--line-soft); }
+section.block { padding: 54px 0; border-top: 1px solid var(--line-soft); scroll-margin-top: 74px; }
 .sec-head { margin-bottom: 22px; }
 .sec-no {
   font-family: var(--font-mono); font-size: 12px; color: var(--accent); letter-spacing: .08em;
@@ -245,6 +245,11 @@ section.block { padding: 54px 0; border-top: 1px solid var(--line-soft); }
   border-radius: 10px; cursor: pointer; display: inline-flex; align-items: center; gap: 8px;
 }
 .btn-run:hover { filter: brightness(1.06); }
+
+/* 등록 후 진행 순서 */
+.flow-title { margin: 22px 0 8px; font-size: 12.4px; font-weight: 650; color: #cfd6e4; }
+.flow { margin: 0; padding-left: 18px; font-size: 12.6px; color: #97a1b3; line-height: 1.75; }
+.flow li { margin-bottom: 2px; }
 
 /* ── 2. 역할별 AI 설정 ───────────────────────────────────── */
 .role-table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
