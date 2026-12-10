@@ -791,3 +791,8 @@ pre.brief {
   .kanban-search{flex:0 0 auto;width:100%;max-width:none;height:40px}
   .status-chips{width:100%}
 }
+
+/* 커버리지 막대가 화면 끝까지 늘어나지 않도록 읽기 좋은 폭으로 제한 */
+#qa-coverage-cat .mbar{max-width:680px}
+#qa-coverage-agent .ktbl{max-width:680px}
+.eval-bars{max-width:860px}
