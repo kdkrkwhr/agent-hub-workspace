@@ -120,6 +120,8 @@
     $$(".view").forEach(function (v) { v.classList.toggle("active", v.id === "view-" + name); });
     setText("page-title", TITLES[name][0]);
     setText("page-desc", TITLES[name][1]);
+    closeModal();
+    closeTaskModal();
     if (location.hash !== "#" + name) {
       try { history.replaceState(null, "", "#" + name); } catch (e) { location.hash = name; }
     }
