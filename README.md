@@ -2,8 +2,9 @@
 
 **Claude와 Codex가 함께 일하는 AI 작업실** — 내 PC에서 Claude Code와 Codex CLI를 역할별로 연결해 쓰는 로컬 멀티 에이전트 작업실입니다.
 
-- **공개 데모 (GitHub Pages)**: https://kdkrkwhr.github.io/agent-hub-workspace/
-  - 정적 페이지입니다. 예시 프로젝트(`library-search`)의 화면과 기록으로 구성했고, 버튼은 실제 실행 대신 안내만 보여 줍니다.
+- **라이브 데모 (GitHub Pages)**: https://kdkrkwhr.github.io/agent-hub-workspace/
+  - 접속하면 실제 Agent Hub 화면이 가상 데이터로 바로 뜨는 체험형 데모입니다. 칸반·역할별 실행기 설정·에이전트 통신·QA 커버리지·cron 보고서를 직접 눌러볼 수 있고, 백엔드 없이 브라우저에서만 동작합니다.
+  - 소개와 설치 안내는 [`intro.html`](https://kdkrkwhr.github.io/agent-hub-workspace/intro.html)에 있습니다.
 - **로컬 실행형**: 이 저장소의 `local/` 폴더 → `python local/app.py` → http://localhost:5000
 - **업무 API**: [kdkrkwhr/agent-hub](https://github.com/kdkrkwhr/agent-hub) 저장소를 이 저장소와 나란히 둡니다.
 
@@ -53,9 +54,14 @@ Python 3.11 이상과 사용할 Claude Code·Codex CLI 로그인이 필요합니
 
 ```
 agent-hub-workspace/
-├── index.html          # 공개 데모 페이지 (GitHub Pages 진입점, 정적)
-├── css/demo.css        # 데모 페이지 스타일
-├── js/demo.js          # 데모 페이지 동작 (예시 데이터 · 안내 토스트)
+├── index.html          # 라이브 데모 (GitHub Pages 진입점 · 가상 데이터로 동작하는 실제 화면)
+├── intro.html          # 소개·설치 안내 페이지
+├── css/app.css         # 라이브 데모 스타일 (style.css 기반)
+├── js/mock-data.js     # 데모용 가상 데이터 (예시 프로젝트 library-search)
+├── js/mock-api.js      # 백엔드 없이 /api/* 를 흉내 내는 데이터 레이어
+├── js/app-live.js      # 라이브 데모 UI (탭·칸반·실행기·무전·보고서)
+├── css/demo.css        # 소개 페이지 스타일
+├── js/demo.js          # 소개 페이지 동작
 ├── css/style.css       # 로컬 대시보드 테마
 ├── js/                 # 로컬 대시보드 스크립트 (app.js, runner-panel.js, store.js …)
 ├── local/              # 로컬 실행형 (stdlib http.server, 의존성 없음)

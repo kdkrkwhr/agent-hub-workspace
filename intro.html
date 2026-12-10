@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Agent Hub — 소개와 설치 안내</title>
+  <meta name="description" content="Agent Hub는 내 PC에서 Claude Code와 Codex CLI를 PM·개발·인프라·QA·운영 다섯 역할로 나눠 쓰는 로컬 작업실입니다. 프로젝트 폴더와 Markdown 지시서를 등록하면 에이전트끼리 업무를 나누고, 칸반·QA 결과·변경 파일이 담긴 보고서까지 한곳에서 확인할 수 있습니다." />
+  <meta name="keywords" content="Agent Hub, 멀티 AI 에이전트, Claude Code, Codex CLI, AI 작업실, 로컬 AI 에이전트, 칸반, QA 보고서" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://kdkrkwhr.github.io/agent-hub-workspace/" />
+  <meta property="og:title" content="Agent Hub — Claude와 Codex가 함께 일하는 AI 작업실" />
+  <meta property="og:description" content="프로젝트 폴더와 지시서를 건네면 다섯 역할의 AI가 업무를 나눕니다. 담당자와 대화하며 칸반, QA 결과, 변경 파일을 한곳에서 확인하세요." />
+  <meta property="og:locale" content="ko_KR" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Agent Hub — Claude와 Codex가 함께 일하는 AI 작업실" />
+  <meta name="twitter:description" content="프로젝트 폴더와 지시서를 건네면 다섯 역할의 AI가 업무를 나눕니다. 칸반, QA 결과, 변경 파일을 한곳에서 확인하는 로컬 작업실." />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%237c5cff'/%3E%3Cstop offset='1' stop-color='%2322d3ee'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='50' cy='50' r='46' fill='url(%23g)'/%3E%3C/g%3E%3Cg fill='%230a0c10'%3E%3Cpath d='M50 26c4 0 7 4 7 9-3 1-11 1-14 0 0-5 3-9 7-9z'/%3E%3Ccircle cx='31' cy='49' r='7'/%3E%3Cpath d='M69 42c4 0 6 4 6 8s-2 7-6 7-6-3-6-7 2-8 6-8z'/%3E%3Cpath d='M30 68c3-3 7-2 8 1 2-4 8-4 10 0 3-3 7-2 8 1-4 4-15 6-26 1-2-1-1-2 0-3z'/%3E%3Cpath d='M58 65c0-4 4-7 7-7s7 3 7 7c-3 1-11 1-14 0z'/%3E%3Crect x='63' y='65' width='4' height='8' rx='2'/%3E%3C/g%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="css/demo.css?v=4" />
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="ah-logo" viewBox="0 0 100 100">
+    <defs>
+      <linearGradient id="ah-g" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#7c5cff"/><stop offset="1" stop-color="#22d3ee"/>
+      </linearGradient>
+    </defs>
+    <circle cx="50" cy="50" r="46" fill="url(#ah-g)"/>
+    <g fill="#0a0c10">
+      <path d="M50 26c4 0 7 4 7 9-3 1-11 1-14 0 0-5 3-9 7-9z"/>
+      <circle cx="31" cy="49" r="7"/>
+      <path d="M69 42c4 0 6 4 6 8s-2 7-6 7-6-3-6-7 2-8 6-8z"/>
+      <path d="M30 68c3-3 7-2 8 1 2-4 8-4 10 0 3-3 7-2 8 1-4 4-15 6-26 1-2-1-1-2 0-3z"/>
+      <path d="M58 65c0-4 4-7 7-7s7 3 7 7c-3 1-11 1-14 0z"/>
+      <rect x="63" y="65" width="4" height="8" rx="2"/>
+    </g>
+  </symbol>
+</svg>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="Agent Hub — 맨 위로">
+      <svg aria-hidden="true" focusable="false"><use href="#ah-logo"></use></svg>
+      <span>Agent Hub</span>
+    </a>
+    <span class="demo-badge">소개</span>
+    <nav class="nav" aria-label="화면 바로가기">
+      <a href="#register">업무 등록</a>
+      <a href="#roles">역할별 AI 설정</a>
+      <a href="#chat">에이전트 통신</a>
+      <a href="#report">결과 보고서</a>
+      <a href="#start">이용 방법</a>
+    </nav>
+    <a class="gh" href="index.html" style="background:linear-gradient(135deg,#8b6cff,#22d3ee);border-color:transparent;color:#fff">라이브 데모 열기 →</a>
+  </div>
+</header>
+
+<main id="top">
+
+  <!-- 히어로 -->
+  <section class="hero">
+    <div class="wrap">
+      <div class="kicker"><i></i> 예시 프로젝트 <em style="font-style:normal;color:#e6e1ff">library-search</em> 의 실행 기록으로 구성한 소개입니다</div>
+      <h1>
+        <svg class="mark" aria-hidden="true" focusable="false"><use href="#ah-logo"></use></svg>
+        Agent Hub
+      </h1>
+      <p class="tagline">Claude와 Codex가 함께 일하는 작업실</p>
+      <p class="lead">
+        프로젝트 폴더와 Markdown 지시서를 건네면 PM이 업무를 나눕니다. 개발·인프라 AI가 프로젝트 사본에서 작업하고,
+        QA가 실제 테스트를 돌린 뒤 운영 담당이 변경 전후와 테스트 결과를 보고서로 정리합니다.
+        진행 중에는 담당 AI와 직접 대화할 수 있습니다.
+      </p>
+      <div class="btns">
+        <a class="btn btn-primary" href="index.html">
+          라이브 데모 열기
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>
+        </a>
+        <a class="btn btn-ghost" href="https://github.com/kdkrkwhr/agent-hub-workspace" target="_blank" rel="noopener">GitHub에서 받기</a>
+      </div>
+      <p class="lead" style="margin-top:16px;font-size:14px;opacity:.85">
+        화면을 먼저 보시겠다면 <a href="index.html" style="color:#22d3ee">라이브 데모</a>에서 칸반·역할별 실행기 설정·에이전트 무전·결과 보고서를 직접 눌러볼 수 있습니다.
+      </p>
+      <div class="facts">
+        <span>PC 로컬 실행 · 백엔드 없이 동작</span>
+        <span>Python 3.11+</span>
+        <span>Claude Code · Codex CLI</span>
+        <span>프로그램 무료</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 요약 특징 -->
+  <section class="block" id="features" style="border-top:0;padding-top:26px">
+    <div class="wrap">
+      <div class="feat-grid">
+        <div class="feat">
+          <div class="feat-ic" style="color:var(--pm)">◧</div>
+          <h3>역할별 AI 설정</h3>
+          <p>PM·개발·인프라·QA·운영마다 Claude Code와 Codex CLI 중 무엇을 쓸지, 어떤 모델을 쓸지 따로 정합니다.</p>
+        </div>
+        <div class="feat">
+          <div class="feat-ic" style="color:var(--dev)">⇄</div>
+          <h3>에이전트 통신</h3>
+          <p>에이전트끼리 주고받는 질문과 답변을 그대로 읽고, 원하는 담당자를 골라 직접 메시지를 보냅니다.</p>
+        </div>
+        <div class="feat">
+          <div class="feat-ic" style="color:var(--infra)">☰</div>
+          <h3>업무 칸반</h3>
+          <p>PM이 나눈 카드가 담당·진행·완료로 움직입니다. 지금 누가 무엇을 하는지 한 화면에서 봅니다.</p>
+        </div>
+        <div class="feat">
+          <div class="feat-ic" style="color:var(--qa)">▤</div>
+          <h3>결과 보고서</h3>
+          <p>변경 전후, 실제로 실행한 QA 테스트, 바뀐 파일 목록을 보고서로 받고 ZIP·패치도 내려받습니다.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 1. 업무 등록 -->
+  <section class="block" id="register">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="sec-no">01 · 업무 등록</div>
+        <h2>폴더와 지시서만 있으면 시작합니다</h2>
+        <p>작업할 프로젝트 폴더를 고르고, 하고 싶은 일을 Markdown 지시서로 적어 등록합니다. QA 테스트 명령은 프로젝트에서 자동으로 찾아냅니다.</p>
+      </div>
+      <div class="appframe">
+        <div class="appbar">
+          <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+          <span class="url">localhost:5000 · 업무 등록</span>
+          <span class="who">데모 화면 · 실제 실행 없음</span>
+        </div>
+        <div class="appbody">
+          <div class="card">
+            <h3>업무 등록</h3>
+            <p class="hint">PM이 지시서를 카드로 나누면 개발·인프라가 프로젝트 사본에서 작업합니다. QA가 테스트를 통과시키면 운영이 변경 파일과 최종 보고서를 전달합니다.</p>
+            <div class="register-grid">
+              <div>
+                <span class="field-label">프로젝트 폴더</span>
+                <div class="folder">
+                  <span class="ficon" aria-hidden="true">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/></svg>
+                  </span>
+                  <span>
+                    <span class="fname">library-search</span>
+                    <span class="fpath">D:\examples\library-search</span>
+                  </span>
+                  <button type="button" data-toast="데모에서는 폴더를 바꿀 수 없습니다. 로컬 실행에서 프로젝트 폴더를 고를 수 있습니다.">변경…</button>
+                </div>
+                <div class="subrow">
+                  <span class="lbl">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path d="M4 17l6-6-6-6M12 19h8"/></svg>
+                    QA 테스트 명령
+                  </span>
+                  <span class="auto">자동 감지 <b>✓</b></span>
+                </div>
+                <p class="hint" style="margin:6px 0 0"><span class="mono">python -B -m unittest discover -v</span></p>
+                <p class="flow-title">등록 후 진행</p>
+                <ol class="flow">
+                  <li>PM이 지시서를 카드로 나눕니다</li>
+                  <li>개발·인프라가 프로젝트 사본에서 작업합니다</li>
+                  <li>QA가 자동 테스트로 검증합니다</li>
+                  <li>운영이 보고서와 변경 파일을 전달합니다</li>
+                </ol>
+              </div>
+              <div>
+                <div class="editor">
+                  <div class="editor-head">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 3h9l5 5v13H6z"/><path d="M15 3v5h5M9 13h7M9 17h5"/></svg>
+                    업무 지시서
+                    <button type="button" class="mdbtn" data-toast="데모에서는 파일을 불러오지 않습니다. 로컬 실행에서 .md 파일을 고를 수 있습니다.">.md 불러오기</button>
+                  </div>
+                  <label class="sr-only" for="brief">업무 지시서</label>
+                  <textarea id="brief" spellcheck="false"># 도서 검색의 빈 결과 안내
+
+검색 결과가 없으면 다른 검색어를 제안해 주세요.
+결과가 있을 때는 기존 책 제목을 유지하고, 두 경우를 자동 테스트로 검증해 주세요.</textarea>
+                  <div class="editor-foot">
+                    <span class="mono">search-brief.md</span>
+                    <span class="count" id="brief-count">93 / 32,000자</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="register-actions">
+              <span class="note">등록하면 PM이 업무를 카드로 나누고 바로 시작합니다.</span>
+              <button type="button" class="btn-run" data-toast="공개 데모라 실제 업무는 시작되지 않습니다. 내 PC에서 python local/app.py 로 실행하면 다섯 역할의 AI가 실제로 움직입니다.">
+                등록하고 시작
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. 역할별 AI 설정 -->
+  <section class="block" id="roles">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="sec-no">02 · 역할별 AI 설정</div>
+        <h2>역할마다 다른 AI를 붙입니다</h2>
+        <p>Claude는 기획과 검증에, Codex는 구현에 — 제공자와 모델을 역할별로 따로 저장합니다. 저장한 설정은 다음 업무부터 그대로 쓰입니다.</p>
+      </div>
+      <div class="appframe">
+        <div class="appbar">
+          <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+          <span class="url">localhost:5000 · 역할별 AI 설정</span>
+          <span class="who">데모 화면 · 실제 실행 없음</span>
+        </div>
+        <div class="appbody">
+          <div class="card">
+            <div style="display:flex;align-items:flex-start;gap:12px;margin-bottom:16px">
+              <div style="flex:1 1 auto">
+                <h3>역할별 AI 설정</h3>
+                <p class="hint" style="margin-bottom:0">새로 등록하는 업무에 사용할 제공자와 모델을 선택하세요.</p>
+              </div>
+              <span class="conn-state"><i></i> 실행 서버 연결됨</span>
+            </div>
+            <div style="overflow-x:auto">
+              <table class="role-table">
+                <caption class="sr-only">역할별 AI 제공자와 모델 설정</caption>
+                <thead>
+                  <tr><th scope="col" style="width:180px">역할</th><th scope="col">제공자</th><th scope="col">모델</th></tr>
+                </thead>
+                <tbody>
+                  <tr class="role-pm">
+                    <th scope="row" class="role-name"><i></i>PM</th>
+                    <td><label class="sr-only" for="prov-pm">PM 제공자</label><select id="prov-pm" class="role-prov" data-role="pm"><option>Anthropic (Claude)</option><option>OpenAI (Codex)</option></select></td>
+                    <td><label class="sr-only" for="model-pm">PM 모델</label><select id="model-pm" class="role-model" data-role="pm"></select></td>
+                  </tr>
+                  <tr class="role-dev">
+                    <th scope="row" class="role-name"><i></i>개발</th>
+                    <td><label class="sr-only" for="prov-dev">개발 제공자</label><select id="prov-dev" class="role-prov" data-role="dev"><option>OpenAI (Codex)</option><option>Anthropic (Claude)</option></select></td>
+                    <td><label class="sr-only" for="model-dev">개발 모델</label><select id="model-dev" class="role-model" data-role="dev"></select></td>
+                  </tr>
+                  <tr class="role-infra">
+                    <th scope="row" class="role-name"><i></i>인프라</th>
+                    <td><label class="sr-only" for="prov-infra">인프라 제공자</label><select id="prov-infra" class="role-prov" data-role="infra"><option>Anthropic (Claude)</option><option>OpenAI (Codex)</option></select></td>
+                    <td><label class="sr-only" for="model-infra">인프라 모델</label><select id="model-infra" class="role-model" data-role="infra"></select></td>
+                  </tr>
+                  <tr class="role-qa">
+                    <th scope="row" class="role-name"><i></i>QA</th>
+                    <td><label class="sr-only" for="prov-qa">QA 제공자</label><select id="prov-qa" class="role-prov" data-role="qa"><option>Anthropic (Claude)</option><option>OpenAI (Codex)</option></select></td>
+                    <td><label class="sr-only" for="model-qa">QA 모델</label><select id="model-qa" class="role-model" data-role="qa"></select></td>
+                  </tr>
+                  <tr class="role-ops">
+                    <th scope="row" class="role-name"><i></i>운영 · 결과 보고</th>
+                    <td><label class="sr-only" for="prov-ops">운영 제공자</label><select id="prov-ops" class="role-prov" data-role="ops"><option>OpenAI (Codex)</option><option>Anthropic (Claude)</option></select></td>
+                    <td><label class="sr-only" for="model-ops">운영 모델</label><select id="model-ops" class="role-model" data-role="ops"></select></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="roles-foot">
+              <span class="note">모델 별칭은 연결한 계정에서 실제로 쓸 수 있는 것과 다를 수 있습니다.</span>
+              <button type="button" class="btn-soft" data-toast="데모에서는 저장되지 않습니다. 로컬 실행에서 저장하면 다음 업무부터 적용됩니다.">역할 설정 저장</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. 에이전트 통신 -->
+  <section class="block" id="chat">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="sec-no">03 · 업무별 에이전트 통신</div>
+        <h2>진행 중에도 담당자에게 직접 묻습니다</h2>
+        <p>AI끼리 주고받은 질문과 답변을 그대로 읽을 수 있습니다. 답이 궁금하면 받을 에이전트를 골라 메시지를 보내면 됩니다.</p>
+      </div>
+      <div class="appframe">
+        <div class="appbar">
+          <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+          <span class="url">localhost:5000 · 업무별 에이전트 통신</span>
+          <span class="who">예시 대화 · 예시 응답 포함</span>
+        </div>
+        <div class="appbody">
+          <div class="chat-grid">
+            <div class="card">
+              <div class="chat-head">
+                <label class="sr-only" for="task-select">업무 선택</label>
+                <select id="task-select" class="sel">
+                  <option>도서 검색의 빈 결과 안내 · 전달 완료</option>
+                </select>
+                <button type="button" class="btn-soft" data-toast="데모에서는 새 대화를 열지 않습니다.">이 업무로 대화 시작</button>
+              </div>
+              <button type="button" class="thread-toggle" id="thread-toggle" aria-expanded="false">▸ 업무 요청자의 지시서</button>
+              <div class="thread" id="thread-hidden" hidden>
+                <div class="msg me">
+                  <div class="msg-meta"><span class="who-badge who-me">나</span><span>업무 지시서 · library-search</span></div>
+                  <div class="bubble">도서 검색의 빈 결과 안내 — 검색 결과가 없으면 다른 검색어를 제안하고, 결과가 있을 때는 기존 책 제목을 유지해 주세요. 두 경우를 자동 테스트로 검증해 주세요.</div>
+                </div>
+              </div>
+              <div class="thread" id="thread" aria-live="polite">
+                <div class="msg">
+                  <div class="msg-meta">
+                    <span class="who-badge who-pm">PM AI</span>
+                    <span>Claude · opus</span><span aria-hidden="true">→</span>
+                    <span class="who-badge who-dev">개발 AI</span>
+                    <span>착수 논의 · 오전 09:52</span>
+                  </div>
+                  <div class="bubble">검색 결과가 없을 때는 어떤 안내가 좋을까요? 책을 찾았을 때의 표시는 그대로 두고 싶어요.</div>
+                </div>
+                <div class="msg dev">
+                  <div class="msg-meta">
+                    <span class="who-badge who-dev">개발 AI</span>
+                    <span>Codex · gpt-6-astra</span><span aria-hidden="true">→</span>
+                    <span class="who-badge who-pm">PM AI</span>
+                    <span>착수 논의 · 오전 09:52</span>
+                  </div>
+                  <div class="bubble">빈 화면에 ‘다른 검색어로 찾아보세요’를 표시하겠습니다. 검색 결과가 있으면 지금처럼 책 제목을 보여줄게요.</div>
+                </div>
+                <div class="msg">
+                  <div class="msg-meta">
+                    <span class="who-badge who-pm">PM AI</span>
+                    <span>Claude · opus</span><span aria-hidden="true">→</span>
+                    <span class="who-badge who-dev">개발 AI</span>
+                    <span>착수 논의 · 오전 09:52</span>
+                  </div>
+                  <div class="bubble">좋아요. 개발은 안내 문구를 맡고, 인프라는 두 경우를 모두 검사하는 테스트를 추가해 주세요.</div>
+                </div>
+              </div>
+              <div class="composer">
+                <span class="field-label" id="recips-label">받을 에이전트</span>
+                <div class="recips" role="group" aria-labelledby="recips-label">
+                  <label class="recip"><input type="checkbox" name="recip" value="PM">PM</label>
+                  <label class="recip"><input type="checkbox" name="recip" value="개발">개발</label>
+                  <label class="recip"><input type="checkbox" name="recip" value="인프라">인프라</label>
+                  <label class="recip on-qa"><input type="checkbox" name="recip" value="QA" checked>QA</label>
+                  <label class="recip"><input type="checkbox" name="recip" value="운영">운영</label>
+                </div>
+                <label class="sr-only" for="compose">내 메시지</label>
+                <textarea id="compose" placeholder="예: 두 가지 검색 결과를 어떻게 다시 확인할 수 있나요?"></textarea>
+                <div class="composer-actions">
+                  <button type="button" class="send-btn" id="send">보내기</button>
+                </div>
+              </div>
+            </div>
+            <aside class="card" aria-label="업무 칸반">
+              <div class="kanban-head">
+                <h3>업무 칸반</h3>
+                <a href="#report">전체 보기 ›</a>
+              </div>
+              <div class="progress-row"><span>카드 완료</span><b>2 / 2</b></div>
+              <div class="progress" role="img" aria-label="카드 완료 2개 / 전체 2개"><i></i></div>
+              <div class="col-head">▾ 완료 · 2</div>
+              <div class="kcard">
+                <div class="kno">카드 1 <b class="dev">개발</b></div>
+                <div class="ktitle">검색 결과가 없을 때 안내 표시</div>
+              </div>
+              <div class="kcard">
+                <div class="kno">카드 2 <b class="infra">인프라</b></div>
+                <div class="ktitle">검색 결과 회귀 테스트 추가</div>
+              </div>
+              <p class="hint" style="margin:14px 0 0">지시서 한 장이 두 장의 카드로 나뉘었습니다. 담당이 끝나면 QA가 실제 테스트로 검증합니다.</p>
+            </aside>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. 결과 보고서 -->
+  <section class="block" id="report">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="sec-no">04 · 업무 결과 보고서</div>
+        <h2>끝나면 근거가 담긴 보고서를 받습니다</h2>
+        <p>QA 검증을 통과하면 운영 담당이 변경 전후와 테스트 결과를 정리합니다. 변경 파일 목록과 ZIP·패치도 함께 받습니다.</p>
+      </div>
+      <div class="report-shell">
+        <article class="report">
+          <div class="r-accent"></div>
+          <div class="r-inner">
+            <div class="r-meta">
+              <span><b>library-search</b> · 업무 결과 보고서</span>
+              <span>업무 등록 2026.12.08</span>
+            </div>
+            <h2>도서 검색의 빈 결과 안내</h2>
+            <p class="r-lead">책을 찾지 못한 독자에게 다른 검색어를 제안합니다. 기존 검색 결과와 새 안내 문구를 자동 테스트 2개로 검증했습니다.</p>
+            <div class="r-stats">
+              <div class="r-stat"><div class="l">완료 카드 / 전체</div><div class="v">2 / 2</div></div>
+              <div class="r-stat"><div class="l">변경 파일</div><div class="v">2개</div></div>
+              <div class="r-stat"><div class="l">QA 테스트</div><div class="v">통과</div></div>
+            </div>
+
+            <h3>주요 변화</h3>
+            <div class="r-hr"></div>
+            <h4>검색 결과가 없을 때도 다음 행동을 안내합니다</h4>
+            <div class="diff">
+              <div class="before"><span class="cap">변경 전</span>결과가 없으면 빈 문자열을 반환했습니다.</div>
+              <div class="after"><span class="cap">확인된 결과</span>빈 결과에는 ‘다른 검색어로 찾아보세요’가 표시됩니다. 결과가 있으면 기존 책 제목을 그대로 보여줍니다.</div>
+            </div>
+            <div class="r-cards"><u>카드 1</u> · <u>카드 2</u></div>
+
+            <h3>변경 범위와 검증</h3>
+            <div class="r-two">
+              <div class="r-box">
+                <h5>파일 변경 유형</h5>
+                <div class="filebar" role="img" aria-label="추가 1개, 수정 1개, 삭제 0개"><span class="add"></span><span class="mod"></span></div>
+                <div class="legend">
+                  <span><i class="a"></i>추가 1</span>
+                  <span><i class="m"></i>수정 1</span>
+                  <span><i class="d"></i>삭제 0</span>
+                </div>
+                <button type="button" class="toggle-files" id="toggle-files" aria-expanded="false" aria-controls="filelist">▸ 변경 파일 목록</button>
+                <ul class="filelist" id="filelist">
+                  <li><span class="tag a">추가</span>tests/test_empty_result.py</li>
+                  <li><span class="tag m">수정</span>library_search/search.py</li>
+                </ul>
+              </div>
+              <div class="r-box">
+                <h5>실행한 테스트</h5>
+                <div class="testbox">python -B -m unittest discover -v</div>
+                <div class="testline">종료 코드 <b>0</b> · 실행 시간 0.43초</div>
+              </div>
+            </div>
+          </div>
+          <div class="r-foot">
+            <span class="note">보고서의 파일 수와 테스트 결과는 이 예시 프로젝트의 실제 실행 기록입니다.</span>
+            <button type="button" class="btn-outline" data-toast="데모에서는 파일을 제공하지 않습니다. 로컬 실행에서 변경 파일 ZIP을 내려받습니다.">변경 파일 ZIP</button>
+            <button type="button" class="btn-solid" data-toast="데모에서는 파일을 제공하지 않습니다. 로컬 실행에서 패치를 내려받습니다.">패치 내려받기</button>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. 이용 방법 -->
+  <section class="block" id="start">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="sec-no">05 · 이용 방법</div>
+        <h2>내 PC에서 실행하면 바로 시작됩니다</h2>
+        <p>아래는 이 소개 페이지의 화면 예시입니다. 직접 눌러보려면 <a href="index.html" style="color:#22d3ee">라이브 데모</a>로, 실제로 업무를 돌리려면 아래 순서로 로컬에서 실행합니다.</p>
+      </div>
+      <div class="steps">
+        <div class="step">
+          <div class="n">1</div>
+          <h3>준비</h3>
+          <p>Python 3.11 이상과 사용할 Claude Code·Codex CLI 로그인을 준비합니다. 업무 API를 지원하는 <a href="https://github.com/kdkrkwhr/agent-hub" target="_blank" rel="noopener">agent-hub</a> 저장소와 이 저장소를 나란히 둡니다.</p>
+        </div>
+        <div class="step">
+          <div class="n">2</div>
+          <h3>실행과 역할 설정</h3>
+          <p>이 저장소의 <span class="mono">local</span> 폴더에서 앱을 실행하고 브라우저를 엽니다. <b>역할별 AI 설정</b>에서 제공자와 모델을 저장합니다.</p>
+        </div>
+        <div class="step">
+          <div class="n">3</div>
+          <h3>업무 등록</h3>
+          <p>프로젝트 폴더와 지시서(.md)를 골라 <b>등록하고 시작</b>을 누릅니다. 에이전트 통신에서 담당자에게 묻고, 끝난 업무에서 보고서를 받습니다.</p>
+        </div>
+      </div>
+      <div class="codeblock">
+        <span class="prompt">$</span>
+        <span id="cmd">git clone https://github.com/kdkrkwhr/agent-hub-workspace.git &amp;&amp; cd agent-hub-workspace &amp;&amp; python local/app.py</span>
+        <button type="button" id="copy-cmd">복사</button>
+      </div>
+      <div class="start-note">
+        <span>주소: http://localhost:5000</span>
+        <span>가격: 프로그램 무료 · Claude·Codex 이용에는 연결한 계정의 이용 조건이 적용됩니다</span>
+        <span>데이터: 모든 작업 기록은 내 PC에서만 다뤄집니다</span>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    <div class="row">
+      <span><b style="color:#cfd6e4">Agent Hub</b> · Claude와 Codex가 함께 일하는 AI 작업실</span>
+      <a href="index.html">라이브 데모</a>
+      <a href="https://github.com/kdkrkwhr/agent-hub-workspace" target="_blank" rel="noopener">저장소</a>
+      <a href="https://github.com/kdkrkwhr/agent-hub" target="_blank" rel="noopener">업무 API (agent-hub)</a>
+      <span class="sp">소개 페이지 · 예시 프로젝트 library-search 의 화면과 기록으로 구성했습니다.</span>
+    </div>
+  </div>
+</footer>
+
+<div class="toast-host" id="toast-host" aria-live="polite" aria-atomic="true"></div>
+
+<script src="js/demo.js?v=4"></script>
+</body>
+</html>
