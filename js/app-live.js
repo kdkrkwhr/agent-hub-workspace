@@ -843,7 +843,11 @@
   function renderCoralStream() {
     var box = $("#coral-stream");
     if (!box) return;
-    box.innerHTML = store.coral.slice(0, 7).map(function (m) {
+    var latest = store.coral.slice().sort(function (a, b) {
+      if (a.ts !== b.ts) return a.ts < b.ts ? 1 : -1;
+      return (b.seq || 0) - (a.seq || 0);
+    });
+    box.innerHTML = latest.slice(0, 7).map(function (m) {
       var who = m.agent === "user" ? "나" : ROLE_EMOJI[m.agent] + " " + roleName(m.agent);
       return '<div class="crow"><span class="cts">' + esc((m.ts || "").slice(5)) + "</span> <b>" + esc(who) + "</b> " +
         esc(clip(m.content, 74)) + "</div>";
@@ -878,7 +882,11 @@
   function renderDashTimeline() {
     var el = $("#dash-timeline-list");
     if (!el) return;
-    el.innerHTML = store.activities.slice(0, 7).map(function (a) {
+    var latest = store.activities.slice().sort(function (a, b) {
+      var ka = a.date + " " + a.ts, kb = b.date + " " + b.ts;
+      return ka < kb ? 1 : ka > kb ? -1 : 0;
+    });
+    el.innerHTML = latest.slice(0, 7).map(function (a) {
       return '<div class="titem"><span class="tts">' + esc(a.date.slice(5) + " " + a.ts) + "</span>" + badge(a.role) + " " + esc(clip(a.text, 62)) + "</div>";
     }).join("");
   }
@@ -934,7 +942,9 @@
   function fillTaskForm() {
     var sel = $("#runner-task");
     var open = store.cards.filter(function (c) { return c.status !== "done"; });
-    var keep = ui.taskPick && open.some(function (c) { return c.id === ui.taskPick; }) ? ui.taskPick : (open[0] ? open[0].id : "");
+    var running = open.filter(function (c) { return c.status === "running"; });
+    var fallback = (running[0] || open.filter(function (c) { return c.status === "ready"; })[0] || open[0] || {}).id || "";
+    var keep = ui.taskPick && open.some(function (c) { return c.id === ui.taskPick; }) ? ui.taskPick : fallback;
     ui.taskPick = keep;
     sel.innerHTML = open.map(function (c) {
       return '<option value="' + esc(c.id) + '"' + (c.id === keep ? " selected" : "") + ">" +
