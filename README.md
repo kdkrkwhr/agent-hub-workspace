@@ -2,16 +2,20 @@
 
 쿵야 크루(🧄PM · 🧅Dev · 🧄Infra · 🥗QA · 🍄Ops)를 위한 **팀 허브** 사이트.
 
-- **🌐 공개 데모 (GitHub Pages)**: https://kdkrkwhr.github.io/hermes-team-hub/
-  - 정적 Pages 버전은 **데모용**이며, 실제 하드코딩된 URL/데이터가 아닙니다.
-  - **⚠️ 고정 URL 경고**: 이 데모 URL은 정적 호스팅 URL이며, 서비스 엔드포인트가
-    아닙니다. 실제 서비스 호출을 위해서는 `local/` 실행형(`python local/app.py`)을
-    사용하거나, [HARNESS-5] `.env.example`에 의존성 자동 추적 규칙에 따라
-    환경 변수로 관리해야 합니다.
-- **💻 로컬 실행형 (실시간 agent 연동)**: `local/` 폴더 → `python local/app.py` → http://localhost:5000
+[공개 데모 열기](https://kdkrkwhr.github.io/agent-hub-workspace/) · [로컬 실행 안내](local/README.md)
 
-> 정적 Pages 버전은 데모/공개용입니다 (역할별 탭 + 팀 로그 대시보드, localStorage 기반).
-> 실시간 칸반/봇/무전 연동은 로컬 실행형을 사용하세요.
+## 정적 데모와 로컬 대시보드
+
+```mermaid
+flowchart LR
+    sample["예시 팀 데이터"] --> pages["GitHub Pages · 역할별 대시보드"]
+    pages -->|"선택한 탭 저장"| browser["브라우저 localStorage"]
+    hermes["Hermes 칸반 · 봇 프로필"] --> api["local/app.py · HTTP API"]
+    coral["Coral 무전 기록"] --> api
+    api --> live["로컬 대시보드 · 실시간 패널"]
+```
+
+공개 데모에서 역할별 화면을 둘러볼 수 있습니다. 내 팀의 칸반·에이전트·무전을 보려면 저장소 루트에서 `python local/app.py`를 실행한 뒤 [로컬 대시보드](http://localhost:5000)를 여세요. 연결 경로는 [환경 설정 예시](.env.example)에서 확인할 수 있습니다.
 
 ## 특징
 
@@ -25,7 +29,7 @@
 ## 구조
 
 ```
-hermes-team-hub/
+agent-hub-workspace/
 ├── index.html        # 골격 + 탭 네비게이션 (정적 Pages 버전)
 ├── css/style.css     # 테마(다크) + 역할별 배지 색상
 ├── js/store.js       # 공유 데이터 레이어 (localStorage)
