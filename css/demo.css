@@ -504,8 +504,8 @@ footer.site a { color: #a9b3c4; }
   .report .r-stat:last-child { border-bottom: 0; }
   .report .diff { grid-template-columns: 1fr; }
   .report .diff .after { border-left: 0; border-top: 2px solid #14804a; }
-  .role-table th:nth-child(2), .role-table td:nth-child(2) { display: none; }
   .role-table select { max-width: none; }
+  .role-table { min-width: 420px; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
