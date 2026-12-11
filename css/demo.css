@@ -512,3 +512,16 @@ footer.site a { color: #a9b3c4; }
   .btn:hover { transform: none; }
   .toast { transition: none; }
 }
+
+/* ── 언어 전환 (EN / KO) ─────────────────────────────────── */
+.lang-switch {
+  display: inline-flex; align-items: center; gap: 2px; padding: 3px;
+  border-radius: 9px; background: rgba(255,255,255,.04); border: 1px solid var(--line);
+}
+.lang-switch button {
+  appearance: none; border: 0; background: transparent; color: var(--muted);
+  font: inherit; font-size: 12px; font-weight: 700; letter-spacing: .02em;
+  padding: 4px 9px; border-radius: 6px; cursor: pointer; transition: all .15s ease;
+}
+.lang-switch button:hover { color: var(--ink); }
+.lang-switch button.on { background: rgba(139,108,255,.22); color: #fff; box-shadow: inset 0 0 0 1px rgba(139,108,255,.45); }

@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Agent Hub i18n audit</title>
+<style>body{font:13px/1.5 monospace;background:#111;color:#ddd;padding:16px}pre{white-space:pre-wrap}</style>
+</head>
+<body>
+<pre id="out">running…</pre>
+<iframe id="demo" src="index.html" style="width:1280px;height:900px;border:1px solid #333;opacity:.02;position:fixed;left:-3000px"></iframe>
+<iframe id="intro" src="intro.html" style="width:1280px;height:900px;border:1px solid #333;opacity:.02;position:fixed;left:-3000px"></iframe>
+<script>
+(function () {
+  var KO = /[\uac00-\ud7a3]/;
+  function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+
+  function collect(doc) {
+    var out = {}, texts = [], attrs = [];
+    var skip = { SCRIPT: 1, STYLE: 1, NOSCRIPT: 1 };
+    var w = doc.createTreeWalker(doc.body, NodeFilter.SHOW_TEXT, null);
+    var n;
+    while ((n = w.nextNode())) {
+      var t = n.nodeValue.trim().replace(/\s+/g, " ");
+      if (!t || !KO.test(t)) continue;
+      var p = n.parentElement;
+      if (p && skip[p.tagName]) continue;
+      texts.push(t);
+    }
+    var els = doc.querySelectorAll("[placeholder],[title],[aria-label],[alt],[content]");
+    for (var i = 0; i < els.length; i++) {
+      ["placeholder", "title", "aria-label", "alt", "content"].forEach(function (a) {
+        var v = els[i].getAttribute(a);
+        if (!v) return;
+        var c = v.trim().replace(/\s+/g, " ");
+        if (c && KO.test(c)) attrs.push(els[i].tagName.toLowerCase() + "[" + a + "] " + c);
+      });
+    }
+    texts.forEach(function (t) { out["t:" + t] = 1; });
+    attrs.forEach(function (t) { out["a:" + t] = 1; });
+    return Object.keys(out);
+  }
+
+  function clickAll(doc, sel) {
+    var list = doc.querySelectorAll(sel);
+    for (var i = 0; i < list.length; i++) {
+      try { list[i].click(); } catch (e) {}
+    }
+  }
+
+  async function sweepIndex(doc) {
+    var seen = {};
+    var tabs = doc.querySelectorAll(".navbtn");
+    for (var i = 0; i < tabs.length; i++) {
+      tabs[i].click();
+      await wait(90);
+      var subs = doc.querySelectorAll("#view-" + tabs[i].getAttribute("data-role") + " .subtab");
+      for (var j = 0; j < subs.length; j++) {
+        subs[j].click();
+        await wait(70);
+        collect(doc).forEach(function (k) { seen[k] = 1; });
+      }
+      collect(doc).forEach(function (k) { seen[k] = 1; });
+    }
+    // 대시보드로 돌아와 모달들 확인
+    doc.querySelectorAll(".navbtn")[0].click();
+    await wait(120);
+
+    var cards = doc.querySelectorAll("#pm-kanban-list [data-card]");
+    if (cards.length) { cards[0].click(); await wait(150); collect(doc).forEach(function (k) { seen[k] = 1; }); doc.querySelector("#modal-close").click(); }
+
+    var acards = doc.querySelectorAll("[data-role-card]");
+    if (acards.length) { acards[0].click(); await wait(150); collect(doc).forEach(function (k) { seen[k] = 1; }); doc.querySelector("#modal-close").click(); }
+
+    doc.querySelector("#new-task-btn").click();
+    await wait(120);
+    collect(doc).forEach(function (k) { seen[k] = 1; });
+    doc.querySelector("#task-modal-close").click();
+
+    // cron 결과 문서
+    var ops = doc.querySelector('.navbtn[data-role="ops"]');
+    ops.click(); await wait(90);
+    doc.querySelector('.subtab[data-sub="ops-cron"]').click(); await wait(90);
+    var runs = doc.querySelectorAll("[data-cron]");
+    for (var r = 0; r < runs.length; r++) {
+      runs[r].click(); await wait(180);
+      collect(doc).forEach(function (k) { seen[k] = 1; });
+      var mc = doc.querySelector("#modal-close"); if (mc) mc.click();
+    }
+
+    // QA 점수 보드, 커버리지 등 나머지 뷰
+    var qa = doc.querySelector('.navbtn[data-role="qa"]');
+    qa.click(); await wait(90);
+    var qsubs = doc.querySelectorAll('#view-qa .subtab');
+    for (var q = 0; q < qsubs.length; q++) { qsubs[q].click(); await wait(70); collect(doc).forEach(function (k) { seen[k] = 1; }); }
+
+    // 사이드바/대시보드 첫 화면
+    doc.querySelectorAll(".navbtn")[0].click(); await wait(150);
+    collect(doc).forEach(function (k) { seen[k] = 1; });
+
+    return { left: Object.keys(seen), stats: {
+      cards: doc.querySelectorAll("[data-card]").length,
+      roster: doc.querySelectorAll("[data-role-card]").length,
+      ready: doc.querySelector("#k-count") ? doc.querySelector("#k-count").textContent : null,
+      title: doc.title,
+      lang: doc.documentElement.getAttribute("lang"),
+      langBtn: doc.querySelector("[data-lang-btn].on") ? doc.querySelector("[data-lang-btn].on").textContent : null
+    } };
+  }
+
+  async function sweepIntro(doc) {
+    var seen = {};
+    collect(doc).forEach(function (k) { seen[k] = 1; });
+    // 접기/펼치기 토글
+    ["#thread-toggle", "#toggle-files"].forEach(function (s) {
+      var b = doc.querySelector(s); if (b) b.click();
+    });
+    await wait(120);
+    collect(doc).forEach(function (k) { seen[k] = 1; });
+    // 토스트 문구
+    var btns = doc.querySelectorAll("[data-toast]");
+    for (var i = 0; i < btns.length && i < 4; i++) {
+      btns[i].click(); await wait(80);
+      collect(doc).forEach(function (k) { seen[k] = 1; });
+    }
+    return { left: Object.keys(seen), stats: {
+      lang: doc.documentElement.getAttribute("lang"),
+      langBtn: doc.querySelector("[data-lang-btn].on") ? doc.querySelector("[data-lang-btn].on").textContent : null,
+      h1: doc.querySelector("h1") ? doc.querySelector("h1").textContent.trim() : null
+    } };
+  }
+
+  function koSwitch(doc) {
+    var b = doc.querySelector('[data-lang-btn="ko"]');
+    if (b) b.click();
+    return true;
+  }
+
+  window.__AUDIT = async function () {
+    var d = document.getElementById("demo").contentDocument;
+    var n = document.getElementById("intro").contentDocument;
+    var indexEn = await sweepIndex(d);
+    var introEn = await sweepIntro(n);
+    // KO 로 바꿔 한국어가 돌아오는지 확인
+    koSwitch(d); koSwitch(n);
+    await wait(250);
+    var koSample = d.querySelector("#page-title").textContent.trim();
+    var koNav = d.querySelector(".navbtn").textContent.trim();
+    var koIntro = n.querySelector(".tagline").textContent.trim();
+    // EN 으로 되돌리기
+    d.querySelector('[data-lang-btn="en"]').click();
+    n.querySelector('[data-lang-btn="en"]').click();
+    await wait(250);
+    var backTitle = d.querySelector("#page-title").textContent.trim();
+    return {
+      indexEn: indexEn, introEn: introEn,
+      ko: { pageTitle: koSample, nav: koNav, introTagline: koIntro },
+      backToEn: backTitle
+    };
+  };
+
+  window.__AUDIT().then(function (r) {
+    document.getElementById("out").textContent = JSON.stringify(r, null, 1);
+  }).catch(function (e) {
+    document.getElementById("out").textContent = "AUDIT ERROR: " + (e && e.stack || e);
+  });
+})();
+</script>
+</body>
+</html>
