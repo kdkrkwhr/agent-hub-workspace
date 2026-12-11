@@ -825,7 +825,23 @@
   };
 
   /* 숫자·이름이 섞여 매번 달라지는 문구용 규칙. 앞에서부터 먼저 맞는 규칙을 쓴다. */
+
+  /* " · " 로 이어진 조각 (칸반 머리·세션·카드 제목 + ID 등) */
+  function joinRule(k) {
+    if (k.indexOf(" · ") === -1) return null;
+    var parts = k.split(" · "), out = [];
+    for (var i = 0; i < parts.length; i++) {
+      var p = parts[i].trim();
+      if (!p) { out.push(""); continue; }
+      var t = partLookup(p);
+      if (t === null && /[\uac00-\ud7a3]/.test(p)) return null;
+      out.push(t === null ? p : t);
+    }
+    return out.join(" · ");
+  }
+
   var RULES = [
+    joinRule,
     function (k) { var m = /^([\d.]+)초$/.exec(k); return m ? m[1] + "s" : null; },
     function (k) { var m = /^· ([\d.]+)초$/.exec(k); return m ? "· " + m[1] + "s" : null; },
     function (k) { var m = /^(\d+)분 (\d+)초$/.exec(k); return m ? m[1] + "m " + m[2] + "s" : null; },
@@ -873,23 +889,10 @@
     function (k) { var m = /^(.+) \(실패 (\d+)\)$/.exec(k); return m ? "(" + m[2] + " failed)" : null; },
     /* "이모지 이름" (예: 🧅 양파쿵야) */
     function (k) {
-      var m = /^(\S+)\s+(.+)$/.exec(k);
+      var m = /^([^\sA-Za-z0-9\uac00-\ud7a3]+)\s+(.+)$/.exec(k);
       if (!m) return null;
       var n = T(m[2]);
       return n === null ? null : m[1] + " " + n;
-    },
-    /* " · " 로 이어진 조각 (칸반 머리·세션·카드 제목 + ID 등) */
-    function (k) {
-      if (k.indexOf(" · ") === -1) return null;
-      var parts = k.split(" · "), out = [];
-      for (var i = 0; i < parts.length; i++) {
-        var p = parts[i].trim();
-        if (!p) { out.push(""); continue; }
-        var t = T(p);
-        if (t === null && /[\uac00-\ud7a3]/.test(p)) return null;
-        out.push(t === null ? p : t);
-      }
-      return out.join(" · ");
     },
     function (k) { var m = /^\(실패 (\d+)\)$/.exec(k); return m ? "(" + m[1] + " failed)" : null; }
   ];
@@ -921,11 +924,17 @@
     }).join(" · ");
   }
 
+  function has(key) { return Object.prototype.hasOwnProperty.call(DICT, key); }
+
   function T(s) {
     if (!s) return null;
     var core = String(s).replace(/\s+/g, " ").trim();
     if (!core) return null;
-    if (Object.prototype.hasOwnProperty.call(DICT, core)) return DICT[core];
+    if (has(core)) return DICT[core];
+    /* "말끝 · " 처럼 조각으로 잘린 키도 받아 준다 */
+    var alt = core.replace(/ ·$/, "");
+    if (alt !== core && has(alt)) return DICT[alt];
+    if (has(core + " ·")) return DICT[core + " ·"].replace(/ ·\s*$/, "");
     return null;
   }
 
@@ -935,10 +944,10 @@
     ["으로 생성", ""]
   ];
 
-  function lookup(core) {
+  function partLookup(core) {
     var t = T(core);
     if (t !== null) return t;
-    for (var i = 0; i < RULES.length; i++) {
+    for (var i = 1; i < RULES.length; i++) {
       var r = RULES[i](core);
       if (r !== null && r !== undefined) return r;
     }
@@ -950,6 +959,13 @@
     }
     return null;
   }
+
+  function lookup(core) {
+    var joined = joinRule(core);
+    if (joined !== null && joined !== undefined) return joined;
+    return partLookup(core);
+  }
+
 
   function translateText(s) {
     if (!s) return null;
