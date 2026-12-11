@@ -871,6 +871,26 @@
     function (k) { var m = /^(.+) 상태 (.+) → (.+)$/.exec(k); return m ? m[1] + " status " + (T(m[2]) || m[2]) + " → " + (T(m[3]) || m[3]) : null; },
     function (k) { var m = /^상태 변경 (.+) → (.+) \(데모 조작\)$/.exec(k); return m ? "status change " + (T(m[1]) || m[1]) + " → " + (T(m[2]) || m[2]) + " (demo action)" : null; },
     function (k) { var m = /^(.+) \(실패 (\d+)\)$/.exec(k); return m ? "(" + m[2] + " failed)" : null; },
+    /* "이모지 이름" (예: 🧅 양파쿵야) */
+    function (k) {
+      var m = /^(\S+)\s+(.+)$/.exec(k);
+      if (!m) return null;
+      var n = T(m[2]);
+      return n === null ? null : m[1] + " " + n;
+    },
+    /* " · " 로 이어진 조각 (칸반 머리·세션·카드 제목 + ID 등) */
+    function (k) {
+      if (k.indexOf(" · ") === -1) return null;
+      var parts = k.split(" · "), out = [];
+      for (var i = 0; i < parts.length; i++) {
+        var p = parts[i].trim();
+        if (!p) { out.push(""); continue; }
+        var t = T(p);
+        if (t === null && /[\uac00-\ud7a3]/.test(p)) return null;
+        out.push(t === null ? p : t);
+      }
+      return out.join(" · ");
+    },
     function (k) { var m = /^\(실패 (\d+)\)$/.exec(k); return m ? "(" + m[1] + " failed)" : null; }
   ];
 
