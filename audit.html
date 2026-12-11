@@ -62,8 +62,8 @@
       collect(doc).forEach(function (k) { seen[k] = 1; });
     }
     // 대시보드로 돌아와 모달들 확인
-    doc.querySelectorAll(".navbtn")[0].click();
-    await wait(120);
+    var firstNav = doc.querySelectorAll(".navbtn")[0];
+    if (firstNav) { firstNav.click(); await wait(120); }
 
     var cards = doc.querySelectorAll("#pm-kanban-list [data-card]");
     if (cards.length) { cards[0].click(); await wait(150); collect(doc).forEach(function (k) { seen[k] = 1; }); doc.querySelector("#modal-close").click(); }
@@ -135,9 +135,18 @@
     return true;
   }
 
+  async function ready(winEl) {
+    for (var i = 0; i < 60; i++) {
+      var doc = winEl.contentDocument;
+      if (doc && doc.querySelector && doc.querySelector(".navbtn, .hero")) return doc;
+      await wait(150);
+    }
+    return winEl.contentDocument;
+  }
+
   window.__AUDIT = async function () {
-    var d = document.getElementById("demo").contentDocument;
-    var n = document.getElementById("intro").contentDocument;
+    var d = await ready(document.getElementById("demo"));
+    var n = await ready(document.getElementById("intro"));
     var indexEn = await sweepIndex(d);
     var introEn = await sweepIntro(n);
     // KO 로 바꿔 한국어가 돌아오는지 확인
