@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "agent_hub",
+      "front_man": "hub_desk",
+      "aliases": [
+        "agent_hub",
+        "hub_desk"
+      ],
+      "url": "agent_hub"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

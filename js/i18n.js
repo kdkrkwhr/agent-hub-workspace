@@ -813,7 +813,7 @@
     "에서 검토 중)": " under review)",
     "NEXT_HINT = \"다른 검색어로 찾아보세요\"": "NEXT_HINT = \"try another search term\"",
     "python -B -m unittest discover -v # 테스트 명령은 자동 감지": "python -B -m unittest discover -v   # the test command is detected automatically",
-    "Agent Hub, 멀티 AI 에이전트, Claude Code, Codex CLI, 라이브 데모, 칸반, QA 보고서": "Agent Hub, multi-agent AI, Claude Code, Codex CLI, live demo, kanban, QA report",
+    "Agent Hub, 멀티 AI 에이전트, Claude Code, Codex CLI, 라이브 데모, 칸반, QA 보고서, agentic website, AI agent": "Agent Hub, multi-agent AI, Claude Code, Codex CLI, live demo, kanban, QA report, agentic website, AI agent",
     "한국어": "Korean",
     "# 도서 검색의 빈 결과 안내": "# Guidance for empty book-search results",
     "· 업무 결과 보고서": "· task result report",
@@ -821,6 +821,12 @@
     "Agent Hub — Claude와 Codex가 함께 일하는 AI 작업실": "Agent Hub — a workspace where Claude and Codex work together",
     "검색 결과가 없으면 다른 검색어를 제안해 주세요.": "When a search finds nothing, suggest another search term.",
     "결과가 있을 때는 기존 책 제목을 유지하고, 두 경우를 자동 테스트로 검증해 주세요.": "When there are results, keep the existing book titles, and verify both cases with automated tests.",
+    "Agent Hub 워크스페이스에 물어보기": "Ask the Agent Hub workspace",
+    "다섯 역할의 AI가 무슨 일을 하는지, 막힌 카드와 QA 게이트·실행기 설정·보고서·무전을 읽어 답하고, 승인하면 카드 상태 변경·지시서 등록·무전 발신을 이 화면에서 실행합니다. 서버 없이 방문자의 LLM 키로 동작하며, 실제 Claude Code나 Codex 실행은 시작되지 않습니다.": "Ask what the five AI roles are doing: blocked cards, QA coverage and the gate, runner settings, reports and the agent radio. With your approval it can change card state, register a brief and post a radio message on this page. It runs without a server on your own LLM key, and no Claude Code or Codex run starts here.",
+    "메시지와 이 페이지에서 읽은 데이터는 아래 설정에서 고른 LLM 제공자로 전송됩니다. 되돌릴 수 없는 동작은 실행 전에 확인 창이 뜹니다.": "Your messages and this page's data go to the LLM provider you choose in the settings below. You confirm anything that cannot be undone before it happens.",
+    "어시스턴트를 연결하는 중… 이 문구가 계속 보이면 어시스턴트를 불러오지 못한 것이며, 페이지는 그대로 쓸 수 있습니다.": "Connecting the assistant… If this message stays, the assistant could not load. You can still use the page directly.",
+    "신뢰하기 전에 다른 에이전트 네트워크 검사 ↗ Agent Customs": "Check a network before you trust it ↗ Agent Customs",
+    "워크스페이스에 물어보기": "Ask the workspace",
     "가상 데이터": "sample data"
   };
 

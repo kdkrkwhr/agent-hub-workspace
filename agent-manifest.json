@@ -1,0 +1,94 @@
+{
+  "brand": "Agent Hub Assistant",
+  "networks": [
+    {
+      "name": "agent_hub",
+      "front_man": "hub_desk",
+      "hocon": "./agent_hub.network.json",
+      "description": "Ask this Agent Hub demo workspace what its five AI roles are doing, and register a brief that PM splits into cards. Add an OpenRouter key in the settings to start; the free model works.",
+      "tags": [
+        "agentified-website",
+        "multi-agent-workspace",
+        "kanban",
+        "demo"
+      ],
+      "sample_queries": [
+        "Which cards are blocked right now, and who owns them?",
+        "What does the QA report say about coverage and the 80% gate?",
+        "What model does the Infra role run, and what is it in charge of?",
+        "Open card K-1209-18, tell me why it is blocked, then move it to ready.",
+        "Register a brief titled \"Add CSV export to search results\" and let PM split it into cards.",
+        "Start a Claude Code run for K-1209-16 on my machine."
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://openrouter.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://openrouter.ai/api/v1"
+  },
+  "allowed_peers": [
+    "https://montbaga.github.io"
+  ],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Calls only Agent Customs (https://montbaga.github.io/agent-customs/agent_customs), and only after the visitor agrees on the consent card. Page-local actions run on this origin."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "agent_hub",
+    "front_man": "hub_desk",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#5b3fd6"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "agent_hub",
+        "front_man": "hub_desk",
+        "aliases": [
+          "agent_hub",
+          "hub_desk"
+        ],
+        "url": "agent_hub"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_workspace_state",
+      "list_cards",
+      "get_card",
+      "get_role_profile",
+      "get_qa_report",
+      "get_reports",
+      "get_radio",
+      "get_runner_settings",
+      "set_card_status",
+      "set_runner",
+      "toggle_checklist_item",
+      "register_brief",
+      "post_radio_message"
+    ]
+  }
+}

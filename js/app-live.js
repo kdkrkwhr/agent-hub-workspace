@@ -1243,6 +1243,14 @@
     window.addEventListener("hashchange", function () {
       switchTab((location.hash || "#dashboard").slice(1));
     });
+    var assistantLink = $("#assistant-link");
+    if (assistantLink) {
+      assistantLink.addEventListener("click", function (e) {
+        e.preventDefault();
+        var section = document.getElementById("assistant");
+        if (section && section.scrollIntoView) section.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+    }
   }
 
   /* ── 시작 ───────────────────────────────────────────── */
@@ -1254,6 +1262,14 @@
     switchTab(TITLES[start] ? start : "dashboard");
     load();
   }
+
+  // 에이전트 도구(js/page-api.js)가 화면을 다시 그릴 수 있도록 기존 함수를 그대로 노출한다.
+  // 상태는 여전히 하나다(AHMock 싱글턴). 복사본을 만들지 않는다.
+  window.AHPage = {
+    refresh: load,
+    openCard: openCard,
+    switchTab: switchTab
+  };
 
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", init);
