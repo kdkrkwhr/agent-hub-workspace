@@ -79,7 +79,28 @@
    their dark text. Keep the runtime's own backgrounds. */
 #agent-app .ns-devtoggle:not(.on):hover,
 #agent-app .ns-modal-close:hover { background: transparent; }
-#agent-app .ns-w-choice:disabled:hover { background: #fafbfc; }
+#agent-app .ns-w-choice:disabled:hover { background: #12151d; }
+/* The runtime hardcodes white surfaces for the agent cards, the agent modal, chat
+   presentation cards, the graph boxes and the log rows. The palette above makes text on
+   #agent-app light, so those surfaces need the same dark background or the text vanishes. */
+#agent-app .ns-anode { background: var(--ns-msgbg); }
+#agent-app .ns-modal-card { background: var(--ns-panelbg); color: var(--ns-fg); border: 1px solid var(--ns-border); }
+#agent-app .ns-modal-card pre { background: #0f1219; color: var(--ns-fg); border: 1px solid var(--ns-border); }
+#agent-app .ns-mact { background: #151a24; }
+#agent-app .ns-modal-close { color: var(--ns-muted); }
+#agent-app .ns-widget { background: var(--ns-msgbg); color: var(--ns-fg); }
+#agent-app .ns-w-choice { background: #12151d; }
+#agent-app .ns-w-choice:hover:not(:disabled) { background: #1c2130; }
+#agent-app .ns-tbox { background: #1c2130; }
+#agent-app .ns-tbox.active { background: #232a3a; }
+#agent-app .ns-row { background: #151a24; }
+#agent-app .ns-row.k-remote-call { background: #241725; }
+#agent-app .ns-row.k-mcp_call { background: #122523; }
+#agent-app .ns-row.k-error,
+#agent-app .ns-row.status-error { background: #2a1717; }
+#agent-app .ns-row pre { background: #0f1219; border-color: var(--ns-border); }
+#agent-app .ns-consent .ns-consent-sub { color: #7a5c1f; }
+#agent-app .ns-linker { background: #10202e; border-color: #38bdf8; }
 /* The runtime's message rule hides the partner consent card's own background, and its
    Decline label then has too little contrast. */
 #agent-app .ns-consent { background: #fffbeb; color: #1f2328; }
