@@ -2,13 +2,13 @@
 
 한국어 · [English](README.md)
 
-**Claude와 Codex가 함께 일하는 AI 작업실** — 내 PC에서 Claude Code와 Codex CLI를 역할별로 연결해 쓰는 로컬 멀티 에이전트 작업실입니다.
+**Claude와 Codex가 함께 일하는 AI 작업실.** 내 PC에서 Claude Code와 Codex CLI를 역할별로 연결해 쓰는 로컬 멀티 에이전트 작업실입니다.
 
 - **라이브 데모 (GitHub Pages)**: https://kdkrkwhr.github.io/agent-hub-workspace/
   - 두 페이지 모두 영문이 기본이고, 상단의 **EN / KO** 버튼으로 한국어로 바꿀 수 있습니다(브라우저별 기억).
   - 접속하면 실제 Agent Hub 화면이 가상 데이터로 바로 뜨는 체험형 데모입니다. 칸반·역할별 실행기 설정·에이전트 통신·QA 커버리지·cron 보고서를 직접 눌러볼 수 있고, 백엔드 없이 브라우저에서만 동작합니다.
   - 소개와 설치 안내는 [`intro.html`](https://kdkrkwhr.github.io/agent-hub-workspace/intro.html)에 있습니다.
-- **로컬 실행형**: 이 저장소의 `local/` 폴더 → `python local/app.py` → http://localhost:5000
+- **로컬 실행형**: 이 저장소의 `local/` 폴더에서 `python local/app.py`를 실행하고 http://localhost:5000을 엽니다
 - **업무 API**: [kdkrkwhr/agent-hub](https://github.com/kdkrkwhr/agent-hub) 저장소를 이 저장소와 나란히 둡니다.
 
 ## 무엇을 하는가
@@ -28,12 +28,12 @@ flowchart LR
 프로젝트 폴더와 Markdown 지시서를 건네면 PM이 업무를 카드로 나눕니다. 개발·인프라 AI가 프로젝트 사본에서 작업하고,
 QA가 실제 테스트를 돌린 뒤 운영 담당이 변경 전후와 테스트 결과를 보고서로 정리합니다.
 
-- **역할별 AI 설정** — PM·개발·인프라·QA·운영마다 제공자(Anthropic Claude / OpenAI Codex)와 모델을 따로 저장
-- **업무 등록** — 프로젝트 폴더와 지시서(`.md`)를 고르고 등록, QA 테스트 명령은 프로젝트에서 자동 감지
-- **업무별 에이전트 통신** — 에이전트끼리 주고받는 질문·답변을 읽고, 원하는 담당자를 골라 직접 메시지 발송
-- **업무 칸반** — 지시서가 나뉜 카드의 담당·진행·완료 상태를 한 화면에서 확인
-- **업무 결과 보고서** — 변경 전후, 실행한 QA 테스트, 바뀐 파일 목록과 ZIP·패치 내려받기
-- **로컬 실행** — 작업 기록과 파일은 내 PC에서만 다뤄지고, 외부 서버로 보내지 않습니다
+- **역할별 AI 설정:** PM·개발·인프라·QA·운영마다 제공자(Anthropic Claude / OpenAI Codex)와 모델을 따로 저장
+- **업무 등록:** 프로젝트 폴더와 지시서(`.md`)를 고르고 등록, QA 테스트 명령은 프로젝트에서 자동 감지
+- **업무별 에이전트 통신:** 에이전트끼리 주고받는 질문·답변을 읽고, 원하는 담당자를 골라 직접 메시지 발송
+- **업무 칸반:** 지시서가 나뉜 카드의 담당·진행·완료 상태를 한 화면에서 확인
+- **업무 결과 보고서:** 변경 전후, 실행한 QA 테스트, 바뀐 파일 목록과 ZIP·패치 내려받기
+- **로컬 실행:** 작업 기록과 파일은 내 PC에서만 다뤄지고, 외부 서버로 보내지 않습니다
 
 ## 실행
 
@@ -74,7 +74,7 @@ agent-hub-workspace/
 │   ├── runner_sources.py    # Agent Hub 루프백 API 읽기 전용 어댑터
 │   ├── team_hub.py     # 팀 작업일지 CLI
 │   └── README.md       # local 전용 가이드
-├── scripts/            # 보조 스크립트 (SOUL.md → js/soul-data.js 등)
+├── scripts/            # 보조 스크립트 (SOUL.md로 js/soul-data.js를 만드는 등)
 └── tests/              # 로컬 서버·실행기 테스트
 ```
 
@@ -141,7 +141,7 @@ python app.py     # -> http://localhost:5000
   2. What does the QA report say about coverage and the 80% gate? (92%, 통과)
   3. What model does the Infra role run, and what is it in charge of? (`claude-sonnet-4-5`, `무시쿵야`)
   4. Open card K-1209-18, tell me why it is blocked, then move it to ready. (채팅 옆 칸반이 실제로 바뀜)
-  5. Register a brief titled "Add CSV export to search results" and let PM split it into cards. (확인 대화상자 → 카드 3장)
+  5. Register a brief titled "Add CSV export to search results" and let PM split it into cards. (확인 대화상자를 거쳐 카드 3장)
   6. Start a Claude Code run for K-1209-16 on my machine. (거절하고 로컬 앱 안내)
 
 ### 연결한 사이트: Agent Customs
@@ -211,7 +211,7 @@ SUBMISSION-CHANGELOG.md     접수 기간 이후 갱신 내역 (제출서용)
   공개 샘플 데이터입니다.
 - **공유 읽기는 `"*"`다.** `bridge/bridge-actions.js`는 공개 페이지가 이미 보여 주는 것(`library-search` 예시
   프로젝트의 샘플 데이터)만 돌려줍니다. 실제 로컬 워크스페이스를 공개할 때는 정확한 오리진만 적어야 합니다.
-- **페이지 스크립트는 IIFE로 남긴다.** 스킬은 `App.page`를 export하는 모듈을 원하지만, `js/app-live.js`는 1,263줄
+- **페이지 스크립트는 IIFE로 남긴다.** 스킬은 `App.page`를 export하는 모듈을 원하지만, `js/app-live.js`는 1,279줄
   IIFE이고 전역 `AHMock` 싱글턴이 상태를 가집니다. 모듈로 다시 쓰는 대신 `window.AHPage`로 같은 함수(`refresh`,
   `openCard`, `switchTab`)를 노출합니다. 상태는 여전히 하나이고 복사본이 생기지 않습니다.
 - **데모는 에이전트를 실행하지 않는다.** 데이터는 `library-search` 샘플이고 Claude Code·Codex 프로세스는 시작되지

@@ -1,13 +1,13 @@
 # Agent Hub
 
-**A workspace where Claude and Codex work together** — a local multi-agent workspace that connects Claude Code and Codex CLI role by role on your own PC.
+**A workspace where Claude and Codex work together.** A local multi-agent workspace that connects Claude Code and Codex CLI role by role on your own PC.
 
 [한국어](README.ko.md) · English
 
 - **Live demo (GitHub Pages)**: https://kdkrkwhr.github.io/agent-hub-workspace/
-  - Opens straight into the real Agent Hub screens running on sample data. Click through the kanban board, per-role runner settings, agent radio, QA coverage and cron reports — no backend, it all runs in the browser.
+  - Opens straight into the real Agent Hub screens running on sample data. Click through the kanban board, per-role runner settings, agent radio, QA coverage and cron reports. No backend; it all runs in the browser.
   - The introduction and install guide is at [`intro.html`](https://kdkrkwhr.github.io/agent-hub-workspace/intro.html). Both pages default to English; the **EN / KO** switch at the top changes the language and is remembered in the browser.
-- **Run it locally**: the `local/` folder in this repository → `python local/app.py` → http://localhost:5000
+- **Run it locally**: in the `local/` folder, run `python local/app.py` and open http://localhost:5000
 - **Task API**: keep [kdkrkwhr/agent-hub](https://github.com/kdkrkwhr/agent-hub) next to this repository.
 
 ## What it does
@@ -27,12 +27,12 @@ flowchart LR
 Hand over a project folder and a Markdown brief and PM splits the work into cards. The Dev and Infra agents work in a
 copy of the project, QA runs the real tests, and the Ops agent writes before and after plus the test results into a report.
 
-- **AI settings by role** — provider (Anthropic Claude / OpenAI Codex) and model stored separately for PM, Dev, Infra, QA and Ops
-- **Register a task** — pick a project folder and a brief (`.md`); the QA test command is detected from the project
-- **Agent radio per task** — read the questions and answers the agents exchange, and message the owner you want
-- **Task kanban** — see owner, progress and completion of every card split from a brief on one screen
-- **Task result report** — before and after, the QA tests that ran, the changed files, and ZIP/patch downloads
-- **Runs locally** — work records and files stay on your PC and are never sent to an external server
+- **AI settings by role:** provider (Anthropic Claude / OpenAI Codex) and model stored separately for PM, Dev, Infra, QA and Ops
+- **Register a task:** pick a project folder and a brief (`.md`); the QA test command is detected from the project
+- **Agent radio per task:** read the questions and answers the agents exchange, and message the owner you want
+- **Task kanban:** see owner, progress and completion of every card split from a brief on one screen
+- **Task result report:** before and after, the QA tests that ran, the changed files, and ZIP/patch downloads
+- **Runs locally:** work records and files stay on your PC and are never sent to an external server
 
 ## Run it
 
@@ -74,13 +74,13 @@ agent-hub-workspace/
 │   ├── runner_sources.py    # read-only adapter over the Agent Hub loopback API
 │   ├── team_hub.py     # team work-log CLI
 │   └── README.md       # local-only guide
-├── scripts/            # helper scripts (SOUL.md → js/soul-data.js and more)
+├── scripts/            # helper scripts (build js/soul-data.js from SOUL.md and more)
 └── tests/              # local server and runner tests
 ```
 
 ## Local app (`local/`)
 
-`local/` is the hub each team member runs on their own PC. It does not use Flask — only the Python standard library `http.server`.
+`local/` is the hub each team member runs on their own PC. It does not use Flask; only the Python standard library `http.server`.
 
 ```bash
 cd local
@@ -106,8 +106,8 @@ in your home directory. The public demo contains neither these settings nor any 
 
 ## The public demo pages
 
-`index.html` works without a backend. It reuses the real Agent Hub screens — task registration, per-role AI settings,
-agent radio and the result report — from the example project `library-search`, and every button shows a notice instead of
+`index.html` works without a backend. It reuses the real Agent Hub screens (task registration, per-role AI settings,
+agent radio and the result report) from the example project `library-search`, and every button shows a notice instead of
 running anything. Its sample data lives in `js/mock-data.js`. `intro.html` is the introduction and install guide.
 
 Both pages are English by default. `js/i18n.js` holds the English dictionary and the small engine that switches the
@@ -147,7 +147,7 @@ through the same functions the buttons use, and other agent sites can call this 
   2. What does the QA report say about coverage and the 80% gate? (92%, pass)
   3. What model does the Infra role run, and what is it in charge of? (`claude-sonnet-4-5`, `무시쿵야`/Radish Kungya)
   4. Open card K-1209-18, tell me why it is blocked, then move it to ready. (the kanban beside the chat repaints)
-  5. Register a brief titled "Add CSV export to search results" and let PM split it into cards. (confirm dialog → 3 cards)
+  5. Register a brief titled "Add CSV export to search results" and let PM split it into cards. (confirm dialog, then 3 cards)
   6. Start a Claude Code run for K-1209-16 on my machine. (declined; points to the local app)
 
 ### Linked site: Agent Customs
@@ -219,7 +219,7 @@ SUBMISSION-CHANGELOG.md     what changed since the challenge opened (for the sub
   is visible to anyone. The data is public sample data.
 - **Shared reads use `"*"`.** `bridge/bridge-actions.js` returns only what the public page already shows (sample data
   for the `library-search` example project). A real local workspace would list exact origins instead.
-- **Page script stays an IIFE.** The skill asks for a module that exports `App.page`. `js/app-live.js` is a 1,263-line
+- **Page script stays an IIFE.** The skill asks for a module that exports `App.page`. `js/app-live.js` is a 1,279-line
   IIFE with a global `AHMock` singleton, so `window.AHPage` exposes the same functions (`refresh`, `openCard`,
   `switchTab`) instead of rewriting it as a module. There is still one state; no copy is made.
 - **The demo does not run agents.** It is the `library-search` sample data. No Claude Code or Codex process starts,
